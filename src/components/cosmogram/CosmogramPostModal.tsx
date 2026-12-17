@@ -14,7 +14,6 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Eye,
   Heart,
   MapPin,
   MessageCircle,
@@ -359,8 +358,8 @@ function PostModalBody({
             </div>
           </div>
 
-          <div className="pointer-events-auto flex items-center gap-2">
-            {post.mediaKind === 'video' ? (
+          {post.mediaKind === 'video' && (
+            <div className="pointer-events-auto flex items-center gap-2">
               <button
                 type="button"
                 onClick={handleToggleMute}
@@ -369,19 +368,8 @@ function PostModalBody({
               >
                 {isMuted ? <VolumeX className="h-4 w-4" /> : <Volume2 className="h-4 w-4" />}
               </button>
-            ) : (
-              <span
-                className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-mono-beacon text-[10px] font-bold backdrop-blur ${
-                  post.eyeState === '2ND EYE UNLOCKED'
-                    ? 'bg-[#DF4B38]/75 text-white'
-                    : 'bg-black/60 text-[#38BDF8]'
-                }`}
-              >
-                <Eye className="h-3 w-3" />
-                <span>{post.eyeState === '1 EYE ACTIVE' ? '1 EYE' : '2 EYES'}</span>
-              </span>
-            )}
-          </div>
+            </div>
+          )}
         </div>
 
         {/* Mobile Floating Right-Side Reels Action Rail */}
@@ -689,21 +677,9 @@ function PostModalBody({
         </div>
 
         <div className="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 text-[13px] leading-relaxed">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
             <span className="font-mono-beacon text-[10px] font-semibold text-[#A8A8A8]">
               {post.solTimestamp}
-            </span>
-            <span
-              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-mono-beacon text-[10px] font-bold ${
-                post.eyeState === '2ND EYE UNLOCKED'
-                  ? 'bg-[#DF4B38]/20 text-[#FCA5A5] ring-1 ring-[#DF4B38]/50'
-                  : post.eyeState === '2 EYES OPEN'
-                    ? 'bg-[#38BDF8]/15 text-[#38BDF8] ring-1 ring-[#38BDF8]/40'
-                    : 'bg-[#262626] text-[#A8A8A8]'
-              }`}
-            >
-              <Eye className="h-3 w-3" />
-              <span>{post.eyeState}</span>
             </span>
           </div>
 

@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Clapperboard, Eye, Heart, MessageCircle, Pin, Play } from 'lucide-react';
+import { Clapperboard, Heart, MessageCircle, Pin, Play } from 'lucide-react';
 import type { CosmogramPost } from '../../data/cosmogramData';
 import type { CosmogramPersistedState } from '../../data/cosmogramStorage';
 
@@ -32,7 +32,6 @@ export function CosmogramPostGrid({
         const totalLikes = post.baseLikes + (isLiked ? 1 : 0);
         const userComments = persistedState.userCommentsByPostId[post.id]?.length ?? 0;
         const totalComments = post.comments.length + userComments;
-        const isTwoEyes = post.eyeState !== '1 EYE ACTIVE';
 
         return (
           <button
@@ -59,7 +58,7 @@ export function CosmogramPostGrid({
               />
             )}
 
-            {/* Top-Right IG Badges (Pinned + Reel / Eye Status) */}
+            {/* Top-Right IG Badges (Pinned + Reel) */}
             <div className="pointer-events-none absolute right-2 top-2 flex items-center gap-1.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]">
               {post.pinned && (
                 <span className="inline-flex items-center gap-1 rounded bg-black/70 px-1.5 py-0.5 font-mono-beacon text-[9px] font-bold tracking-wider text-white backdrop-blur-sm">
@@ -89,22 +88,6 @@ export function CosmogramPostGrid({
                   0:20 · SOUND ON
                 </span>
               </>
-            )}
-
-            {/* Subtle Eye-Telemetry Pill on Photo Tiles */}
-            {post.mediaKind === 'image' && (
-              <span
-                className={`pointer-events-none absolute bottom-2 left-2 hidden items-center gap-1 rounded bg-black/65 px-1.5 py-0.5 font-mono-beacon text-[9px] font-semibold sm:inline-flex ${
-                  post.eyeState === '2ND EYE UNLOCKED'
-                    ? 'text-[#DF4B38]'
-                    : isTwoEyes
-                      ? 'text-[#38BDF8]'
-                      : 'text-[#A8A8A8]'
-                }`}
-              >
-                <Eye className="h-2.5 w-2.5" />
-                <span>{isTwoEyes ? '2 EYES' : '1 EYE'}</span>
-              </span>
             )}
 
             {/* IG Hover Stats Scrim */}
