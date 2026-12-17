@@ -1,83 +1,81 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ALL_FOOTPRINT_SHAPES,
   MAX_USER_STAMPS,
-  STAMP_TRAVEL_THRESHOLD_PX,
   STAMP_TTL_MS,
   createAmbientMarginTracks,
   createSnowCanvasState,
-  recordPointerStamp,
-  recordTapStamp,
   stepSnowCanvasState,
 } from '../snowCanvasEngine';
 
-describe('Layer 0 powder-snow canvas engine', () => {
-  it('seeds subtle ambient margin trails across boot, geta, board, and alien tracks', () => {
-    const ambient = createAmbientMarginTracks(1280, 800);
-    expect(ambient.length).toBeGreaterThanOrEqual(20);
-    const kinds = new Set(ambient.map((s) => s.kind));
-    expect(kinds).toEqual(new Set(['boot', 'geta', 'board', 'alien']));
-    expect(ambient.every((s) => s.ambient)).toBe(true);
+describe('Layer 0 autonomous multi-shape risograph footprint engine', () => {
+  it('pre-seeds subtle left and right margin prints across varied shapes on load', () => {
+    const marginTracks = createAmbientMarginTracks(1280, 800);
+    expect(marginTracks.length).toBe(16);
+    expect(marginTracks.every((s) => s.permanent)).toBe(true);
+    const shapes = new Set(marginTracks.map((s) => s.shape));
+    expect(shapes).toEqual(new Set(['boot', 'geta', 'fox', 'alien']));
   });
 
-  it('stamps alternating left/right footprints every ~52px of pointer travel', () => {
-    let state = createSnowCanvasState(1280, 800, false);
-    const ambientCount = state.stamps.length;
+  it('spawns autonomous walkers that step across snow in multiple shapes without user input', () => {
+    let state = createSnowCanvasState(1280, 800, false, 19720203);
+    const initialCount = state.stamps.length;
+    const seenShapes = new Set(state.walkers.map((w) => w.shape));
 
-    // Initial pointer touch registers baseline without stamping
-    state = recordPointerStamp(state, 200, 300, 'boot');
-    expect(state.stamps).toHaveLength(ambientCount);
-
-    // Move less than 52px threshold -> no stamp yet
-    state = recordPointerStamp(state, 230, 300, 'boot');
-    expect(state.stamps).toHaveLength(ambientCount);
-
-    // Move past 52px -> stamps oriented footprint
-    state = recordPointerStamp(state, 200 + STAMP_TRAVEL_THRESHOLD_PX + 10, 300, 'boot');
-    expect(state.stamps).toHaveLength(ambientCount + 1);
-    const firstStamp = state.stamps[state.stamps.length - 1];
-    expect(firstStamp?.kind).toBe('boot');
-    expect(firstStamp?.angleRad).toBeCloseTo(0, 4);
-    expect(firstStamp?.side).toBe(1);
-
-    // Move another >= 52px -> alternates foot side
-    state = recordPointerStamp(state, 262, 365, 'alien');
-    expect(state.stamps).toHaveLength(ambientCount + 2);
-    const secondStamp = state.stamps[state.stamps.length - 1];
-    expect(secondStamp?.kind).toBe('alien');
-    expect(secondStamp?.side).toBe(-1);
-    expect(secondStamp?.angleRad).toBeCloseTo(Math.PI / 2, 4);
-  });
-
-  it('stamps immediately on tap, caps user stamps, and fades user prints after 14s', () => {
-    let state = createSnowCanvasState(390, 844, false);
-    const ambientCount = state.stamps.length;
-
-    for (let i = 0; i < MAX_USER_STAMPS + 15; i += 1) {
-      state = recordTapStamp(state, 150 + (i % 5) * 10, 220 + i, 'board');
+    // Simulate ~20 seconds of autonomous walking across 40ms frames
+    for (let i = 0; i < 500; i += 1) {
+      state = stepSnowCanvasState(state, 40, 1280, 800, true);
+      for (const stamp of state.stamps) {
+        if (!stamp.permanent) {
+          seenShapes.add(stamp.shape);
+        }
+      }
     }
-    const userStamps = state.stamps.filter((s) => !s.ambient);
-    expect(userStamps).toHaveLength(MAX_USER_STAMPS);
 
-    // Advance beyond 14-second decay -> user stamps disappear while ambient tracks persist
-    for (let i = 0; i < 310; i += 1) {
-      state = stepSnowCanvasState(state, 50, 390, 844, true);
+    const transientStamps = state.stamps.filter((s) => !s.permanent);
+    expect(state.stamps.length).toBeGreaterThan(initialCount);
+    expect(transientStamps.length).toBeLessThanOrEqual(MAX_USER_STAMPS);
+    expect(seenShapes.size).toBeGreaterThanOrEqual(3);
+    for (const s of seenShapes) {
+      expect(ALL_FOOTPRINT_SHAPES).toContain(s);
     }
-    expect(state.stamps.every((s) => s.ambient || s.ageMs < STAMP_TTL_MS)).toBe(true);
-    expect(state.stamps.filter((s) => !s.ambient)).toHaveLength(0);
-    expect(state.stamps.filter((s) => s.ambient)).toHaveLength(ambientCount);
+
+    // Verify alternating left/right stride footprints exist
+    const sides = new Set(transientStamps.map((s) => s.side));
+    expect(sides).toEqual(new Set([-1, 1]));
   });
 
-  it('freezes snowfall particles when snowFxEnabled is false or reducedMotion is true', () => {
+  it('fades transient autonomous prints after 18s while keeping permanent margin trails', () => {
+    let state = createSnowCanvasState(1280, 800, false, 19720203);
+
+    // Step enough for walkers to emit transient prints, then clear walkers to watch decay
+    for (let i = 0; i < 60; i += 1) {
+      state = stepSnowCanvasState(state, 40, 1280, 800, true);
+    }
+    expect(state.stamps.some((s) => !s.permanent)).toBe(true);
+
+    // Freeze future spawning by removing walkers and locking cooldown high
+    state = { ...state, walkers: [], spawnCooldownMs: 999_999 };
+    for (let i = 0; i < 400; i += 1) {
+      state = stepSnowCanvasState(state, 50, 1280, 800, true);
+    }
+
+    expect(state.stamps.every((s) => s.permanent || s.ageMs < STAMP_TTL_MS)).toBe(true);
+    expect(state.stamps.filter((s) => !s.permanent)).toHaveLength(0);
+    expect(state.stamps.filter((s) => s.permanent)).toHaveLength(16);
+  });
+
+  it('respects prefers-reduced-motion and snowFxEnabled toggle', () => {
     const reduced = createSnowCanvasState(1280, 800, true);
-    const beforeFlakes = reduced.snowflakes;
-    const afterReduced = stepSnowCanvasState(reduced, 40, 1280, 800, true);
-    expect(afterReduced.snowflakes).toEqual(beforeFlakes);
+    const afterReduced = stepSnowCanvasState(reduced, 50, 1280, 800, true);
+    expect(afterReduced.stamps).toEqual(reduced.stamps);
+    expect(afterReduced.snowflakes).toEqual(reduced.snowflakes);
 
     const active = createSnowCanvasState(1280, 800, false);
-    const afterDisabled = stepSnowCanvasState(active, 40, 1280, 800, false);
-    expect(afterDisabled.snowflakes).toEqual(active.snowflakes);
+    const snowOff = stepSnowCanvasState(active, 40, 1280, 800, false);
+    expect(snowOff.snowflakes).toEqual(active.snowflakes);
 
-    const afterEnabled = stepSnowCanvasState(active, 40, 1280, 800, true);
-    expect(afterEnabled.snowflakes[0]?.y).not.toBe(active.snowflakes[0]?.y);
+    const snowOn = stepSnowCanvasState(active, 40, 1280, 800, true);
+    expect(snowOn.snowflakes[0]?.y).not.toBe(active.snowflakes[0]?.y);
   });
 });
