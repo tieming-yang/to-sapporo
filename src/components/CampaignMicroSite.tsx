@@ -51,7 +51,7 @@ export function CampaignMicroSite(): ReactElement {
   );
 
   const [activeTrack, setActiveTrack] = useState<TrackKind>('boot');
-  const [snowFxEnabled] = useState(true);
+  const [snowFxEnabled, setSnowFxEnabled] = useState(true);
   const [seekState, setSeekState] = useState<{
     clipId?: number;
     revision: number;
@@ -108,6 +108,8 @@ export function CampaignMicroSite(): ReactElement {
         <HeroReelSection
           seekClipId={seekState.clipId}
           seekRevision={seekState.revision}
+          snowFxEnabled={snowFxEnabled}
+          onToggleSnowFx={() => setSnowFxEnabled((prev) => !prev)}
         />
 
         <BeaconMapSection onJumpToClip={handleJumpToClip} />
