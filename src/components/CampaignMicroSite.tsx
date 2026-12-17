@@ -5,17 +5,12 @@ import {
   useSyncExternalStore,
   type ReactElement,
 } from 'react';
-import {
-  SEED_GUESTBOOK_ENTRIES,
-  createLocalStorageGuestbookRepository,
-} from '../data/guestbookRepository';
 import { parseCampaignUrlParams } from '../data/urlParams';
-import type { TrackKind } from '../game/types';
 import { BeaconMapSection } from './BeaconMapSection';
-import { CampaignNotesDrawer } from './CampaignNotesDrawer';
-import { FootprintGuestbook } from './FootprintGuestbook';
+import { CampaignNotesModal } from './CampaignNotesModal';
 import { HeroReelSection } from './HeroReelSection';
 import { PowderSnowCanvas } from './PowderSnowCanvas';
+import { SynopsisModal } from './SynopsisModal';
 
 const emptySubscribe = (): (() => void) => () => {};
 
@@ -40,8 +35,8 @@ function useSearchString(): string {
 
 /**
  * Root interactive island for the "From everywhere, to Sapporo." 1970s
- * Risograph campaign micro-site combining autonomous snow footprints with
- * Sections 1-4.
+ * Risograph poster micro-site featuring autonomous outer-margin footprints,
+ * trim-marked 9:16 film plate, 4-row perforated ticket, and peeking pocket map.
  */
 export function CampaignMicroSite(): ReactElement {
   const isHydrated = useIsHydrated();
@@ -51,85 +46,67 @@ export function CampaignMicroSite(): ReactElement {
     [searchString],
   );
 
-  const [snowFxEnabled, setSnowFxEnabled] = useState(true);
   const [seekState, setSeekState] = useState<{
     clipId?: number;
     revision: number;
-  }>({ revision: 0 });
-  const [notesToggleOverride, setNotesToggleOverride] = useState<boolean | null>(
-    null,
-  );
-  const [guestbookVersion, setGuestbookVersion] = useState(0);
+    active: boolean;
+  }>({ revision: 0, active: false });
+  const [synopsisOpen, setSynopsisOpen] = useState(false);
+  const [reviewDismissed, setReviewDismissed] = useState(false);
 
-  const guestbookRepo = useMemo(
-    () => (isHydrated ? createLocalStorageGuestbookRepository() : null),
-    [isHydrated],
-  );
+  const handleActivatePlay = useCallback((): void => {
+    setSeekState((prev) => ({ ...prev, active: true }));
+  }, []);
 
-  const guestbookResult = useMemo(() => {
-    void guestbookVersion;
-    if (!guestbookRepo) {
-      return { status: 'ok' as const, entries: SEED_GUESTBOOK_ENTRIES };
-    }
-    return guestbookRepo.loadEntries();
-  }, [guestbookRepo, guestbookVersion]);
+  const handleReturnToPoster = useCallback((): void => {
+    setSeekState((prev) => ({ ...prev, active: false }));
+  }, []);
 
   const handleJumpToClip = useCallback((clipId: number): void => {
-    setSeekState((prev) => ({ clipId, revision: prev.revision + 1 }));
+    setSeekState((prev) => ({
+      clipId,
+      revision: prev.revision + 1,
+      active: true,
+    }));
     const heroEl = document.getElementById('hero-reel');
     if (heroEl) {
       heroEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   }, []);
 
-  const handleSubmitEntry = useCallback(
-    (origin: string, trackKind: TrackKind): string | null => {
-      if (!guestbookRepo) {
-        return 'Guestbook is initializing; please try again.';
-      }
-      const outcome = guestbookRepo.saveEntry({ origin, trackKind });
-      if (outcome.status === 'rejected') {
-        return outcome.reason;
-      }
-      setGuestbookVersion((v) => v + 1);
-      return null;
-    },
-    [guestbookRepo],
-  );
-
-  const drawerOpen =
-    notesToggleOverride ?? (isHydrated && urlParams.reviewMode);
+  const showReviewModal =
+    isHydrated && urlParams.reviewMode && !reviewDismissed;
 
   return (
     <div className="relative min-h-[100dvh] w-full">
-      <PowderSnowCanvas snowFxEnabled={snowFxEnabled} />
+      <PowderSnowCanvas snowFxEnabled />
 
       <main className="relative z-10">
         <HeroReelSection
           seekClipId={seekState.clipId}
           seekRevision={seekState.revision}
-          snowFxEnabled={snowFxEnabled}
-          onToggleSnowFx={() => setSnowFxEnabled((prev) => !prev)}
+          isReelActive={seekState.active}
+          onActivatePlay={handleActivatePlay}
+          onReturnToPoster={handleReturnToPoster}
+          onOpenSynopsis={() => setSynopsisOpen(true)}
         />
 
         <BeaconMapSection onJumpToClip={handleJumpToClip} />
-
-        <FootprintGuestbook
-          entries={guestbookResult.entries}
-          storageWarning={
-            guestbookResult.status === 'recovered' ? guestbookResult.warning : null
-          }
-          onSubmitEntry={handleSubmitEntry}
-        />
       </main>
 
-      <CampaignNotesDrawer
-        urlParams={urlParams}
-        isOpen={drawerOpen}
-        onToggleOpen={() =>
-          setNotesToggleOverride((prev) => !(prev ?? drawerOpen))
-        }
-      />
+      {synopsisOpen && (
+        <SynopsisModal
+          onClose={() => setSynopsisOpen(false)}
+          onWatchFilm={handleActivatePlay}
+        />
+      )}
+
+      {showReviewModal && (
+        <CampaignNotesModal
+          urlParams={urlParams}
+          onClose={() => setReviewDismissed(true)}
+        />
+      )}
     </div>
   );
 }
