@@ -45,7 +45,7 @@ export const BEACON_PINS: readonly BeaconPin[] = [
     clipId: 4,
     tag: 'LOW-GRAVITY POWDER',
     alienNote:
-      'Dry, weightless Hokkaido snow crystals. Custom board carved cleanly with minimal gravitational resistance.',
+      'Dry, weightless Hokkaido snow crystals. Custom skis and vertical goggles carved cleanly with minimal gravitational resistance.',
     humanTip: 'Sapporo Teine & Mt. Moiwa · 30–40 min from city center',
     coordinates: '43.0480° N, 141.2015° E',
     svgX: 412,
