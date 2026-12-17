@@ -4,19 +4,26 @@ import '../styles/global.css';
 interface Props {
   readonly title?: string;
   readonly description?: string;
-  readonly layoutMode?: 'campaign' | 'game';
+  readonly layoutMode?: 'cosmogram' | 'campaign' | 'game';
 }
 
 const {
-  title = 'From everywhere, to Sapporo. — Sapporo Winter Campaign',
-  description = 'From everywhere, to Sapporo. Watch the 20-second vertical Reel, inspect the alien wrist-beacon coordinates across Sapporo, and stamp your track into the Hokkaido powder snow.',
-  layoutMode = 'campaign',
+  title = 'Cosmogram (@gx089.442b) — From everywhere, to Sapporo.',
+  description = 'Follow @gx089.442b on Cosmogram (Cosmic Telegram): Kepler-442b winter log in Sapporo featuring the pinned 20-second Reel, Hokkaido powder photos, and live alien glyph translator.',
+  layoutMode = 'cosmogram',
 } = Astro.props;
 
 const isGameMode = layoutMode === 'game';
+const isCosmogramMode = layoutMode === 'cosmogram';
 const viewportContent = isGameMode
   ? 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'
   : 'width=device-width, initial-scale=1, viewport-fit=cover';
+const themeColor = isCosmogramMode ? '#000000' : isGameMode ? '#0B1324' : '#F4F1EA';
+const bodyClass = isCosmogramMode
+  ? 'layout-cosmogram'
+  : isGameMode
+    ? 'layout-game'
+    : 'layout-campaign';
 ---
 
 <!doctype html>
@@ -29,7 +36,7 @@ const viewportContent = isGameMode
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta name="theme-color" content={isGameMode ? '#0B1324' : '#F4F1EA'} />
+    <meta name="theme-color" content={themeColor} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -37,7 +44,7 @@ const viewportContent = isGameMode
       rel="stylesheet"
     />
   </head>
-  <body class={isGameMode ? 'layout-game' : 'layout-campaign'}>
+  <body class={bodyClass}>
     <slot />
   </body>
 </html>

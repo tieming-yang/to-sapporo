@@ -1,8 +1,12 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { CampaignMicroSite } from '../components/CampaignMicroSite';
+import { CosmogramProfileApp } from '../components/cosmogram/CosmogramProfileApp';
 ---
 
-<BaseLayout layoutMode="campaign">
-  <CampaignMicroSite client:load />
+<BaseLayout
+  layoutMode="cosmogram"
+  title="Cosmogram (@gx089.442b) — From everywhere, to Sapporo."
+  description="Follow @gx089.442b on Cosmogram (Cosmic Telegram): Kepler-442b winter log in Sapporo featuring the pinned 20s Reel, Hokkaido powder photos, and instant alien script translator."
+>
+  <CosmogramProfileApp client:load />
 </BaseLayout>

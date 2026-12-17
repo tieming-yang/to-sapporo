@@ -1,0 +1,11 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CampaignMicroSite } from '../components/CampaignMicroSite';
+---
+
+<BaseLayout
+  layoutMode="campaign"
+  title="From everywhere, to Sapporo. — 1970s Risograph Poster Edition"
+>
+  <CampaignMicroSite client:load />
+</BaseLayout>
