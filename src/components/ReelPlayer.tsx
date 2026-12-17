@@ -77,8 +77,8 @@ export function ReelPlayer({
   const [mp4Available, setMp4Available] = useState(false);
   const [videoError, setVideoError] = useState(false);
   const [forceStoryboard, setForceStoryboard] = useState(false);
-  const [isPlaying, setIsPlaying] = useState(true);
-  const [isMuted, setIsMuted] = useState(true);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [isMuted, setIsMuted] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied'>('idle');
   const [currentSec, setCurrentSec] = useState(() => findInitialTime(initialClipId));
   const [tilt, setTilt] = useState<{ rotateX: number; rotateY: number }>({
@@ -141,19 +141,37 @@ export function ReelPlayer({
   };
 
   const handleTogglePlay = (): void => {
+    const nextPlaying = !effectivePlaying;
+    const video = videoRef.current;
+    if (video && !usingStoryboard && !videoError) {
+      video.muted = effectiveMuted;
+      if (nextPlaying) {
+        void video.play().catch(() => {
+          if (externalPlaying === undefined) {
+            setIsPlaying(false);
+          }
+        });
+      } else {
+        video.pause();
+      }
+    }
     if (onToggleExternalPlay) {
       onToggleExternalPlay();
       return;
     }
-    setIsPlaying((prev) => !prev);
+    setIsPlaying(nextPlaying);
   };
 
   const handleToggleMute = (): void => {
+    const nextMuted = !effectiveMuted;
+    if (videoRef.current) {
+      videoRef.current.muted = nextMuted;
+    }
     if (onToggleExternalMute) {
       onToggleExternalMute();
       return;
     }
-    setIsMuted((prev) => !prev);
+    setIsMuted(nextMuted);
   };
 
   const handleShare = async (): Promise<void> => {
@@ -249,8 +267,7 @@ export function ReelPlayer({
         >
           <video
             ref={videoRef}
-            src="/video/from-everywhere-to-sapporo.mp4"
-            autoPlay
+            src="/video/from-everywhere-to-sapporo.mp4#t=0.001"
             loop
             playsInline
             muted={effectiveMuted}
@@ -267,6 +284,19 @@ export function ReelPlayer({
                 : 'h-full w-full cursor-pointer object-cover'
             }
           />
+
+          {!effectivePlaying && !videoError && (
+            <button
+              type="button"
+              onClick={handleTogglePlay}
+              aria-label="Play film with sound"
+              className="group absolute inset-x-0 bottom-11 top-0 flex items-center justify-center bg-[#183660]/15 transition hover:bg-[#183660]/25"
+            >
+              <span className="flex h-12 w-12 items-center justify-center border-[1.5px] border-[#FAF8F3] bg-[#183660]/90 text-[#FAF8F3] shadow-[3px_3px_0_#D85A44] transition group-hover:bg-[#D85A44]">
+                <Play className="ml-0.5 h-5 w-5 fill-current" />
+              </span>
+            </button>
+          )}
 
           {videoError && (
             <div className="flex h-full w-full items-center justify-center bg-[#EDE8DD] p-4 text-center">
@@ -373,11 +403,11 @@ export function ReelPlayer({
         >
           <video
             ref={videoRef}
-            src="/video/from-everywhere-to-sapporo.mp4"
-            autoPlay
+            src="/video/from-everywhere-to-sapporo.mp4#t=0.001"
             playsInline
             loop
             muted={effectiveMuted}
+            preload="auto"
             onLoadedMetadata={(ev) => {
               const targetTime = findInitialTime(initialClipId);
               if (targetTime > 0) {

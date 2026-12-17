@@ -36,7 +36,8 @@ function useSearchString(): string {
 /**
  * Root interactive island for the "From everywhere, to Sapporo." 1970s
  * Risograph poster micro-site featuring autonomous outer-margin footprints,
- * looping 9:16 film reel with native share, 4-row ticket, and pocket map.
+ * user-initiated looping 9:16 film reel with sound and native share, 4-row ticket,
+ * and pocket map.
  */
 export function CampaignMicroSite(): ReactElement {
   const isHydrated = useIsHydrated();
@@ -46,14 +47,17 @@ export function CampaignMicroSite(): ReactElement {
     [searchString],
   );
 
-  const [reelPlaying, setReelPlaying] = useState(true);
-  const [reelMuted, setReelMuted] = useState(true);
+  const [reelPlaying, setReelPlaying] = useState(false);
+  const [reelMuted, setReelMuted] = useState(false);
   const [synopsisOpen, setSynopsisOpen] = useState(false);
   const [reviewDismissed, setReviewDismissed] = useState(false);
 
   const handleWatchFilm = useCallback((): void => {
-    setReelPlaying(true);
     setReelMuted(false);
+    setReelPlaying(true);
+    document
+      .getElementById('hero-reel')
+      ?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, []);
 
   const showReviewModal =
