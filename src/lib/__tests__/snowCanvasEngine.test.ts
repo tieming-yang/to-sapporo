@@ -40,6 +40,12 @@ describe('Layer 0 autonomous multi-shape risograph footprint engine', () => {
       expect(ALL_FOOTPRINT_SHAPES).toContain(s);
     }
 
+    // All prints remain strictly inside the outer left (<= 13%) or right (>= 87%) snow margins
+    for (const stamp of state.stamps) {
+      const inOuterMargin = stamp.x <= 1280 * 0.13 || stamp.x >= 1280 * 0.87;
+      expect(inOuterMargin).toBe(true);
+    }
+
     // Verify alternating left/right stride footprints exist
     const sides = new Set(transientStamps.map((s) => s.side));
     expect(sides).toEqual(new Set([-1, 1]));

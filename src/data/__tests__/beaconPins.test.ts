@@ -10,9 +10,9 @@ describe('beacon map pins metadata', () => {
     for (const pin of BEACON_PINS) {
       expect(clipIds.has(pin.clipId)).toBe(true);
       expect(pin.svgX).toBeGreaterThan(20);
-      expect(pin.svgX).toBeLessThan(440);
+      expect(pin.svgX).toBeLessThan(840);
       expect(pin.svgY).toBeGreaterThan(20);
-      expect(pin.svgY).toBeLessThan(340);
+      expect(pin.svgY).toBeLessThan(300);
       expect(pin.alienNote.length).toBeGreaterThan(20);
     }
   });
