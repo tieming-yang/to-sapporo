@@ -143,12 +143,16 @@ function usePrefersReducedMotion(): boolean {
   );
 }
 
+export interface SapporoGameIslandProps {
+  readonly compareHref?: string;
+}
+
 /**
  * Full-screen interactive 2.5D isometric Sapporo pixel-art game island.
  * Coordinates canvas simulation, desktop mouse/keyboard controls, mobile
  * virtual controller, localStorage snow guestbook, and diegetic campaign modals.
  */
-export function SapporoGameIsland(): ReactElement {
+export function SapporoGameIsland({ compareHref }: SapporoGameIslandProps = {}): ReactElement {
   const isHydrated = useIsHydrated();
   const searchString = useSearchString();
   const isCompactTouch = useCompactTouchDevice();
@@ -593,6 +597,7 @@ export function SapporoGameIsland(): ReactElement {
         trackKind={hud.trackKind}
         showMobileController={showMobileController}
         hasMovedOnce={hud.hasMovedOnce}
+        compareHref={compareHref}
         onToggleSnowFx={handleToggleSnowFx}
         onToggleZoom={() =>
           setZoomMode((prev) => (prev === 'close' ? 'overview' : 'close'))

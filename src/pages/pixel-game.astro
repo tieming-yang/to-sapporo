@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SapporoGameIsland } from '../components/SapporoGameIsland';
+---
+
+<BaseLayout
+  layoutMode="game"
+  title="From everywhere, to Sapporo. — Isometric Pixel World"
+  description="Playable 2.5D isometric pixel-art winter Sapporo with our visiting alien: Hokkaido Jingu, Odori Park, Ski-jo, Susukino Ramen, snow Kanban, and Sapporo TV Tower Reel."
+>
+  <main class="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#0B1324]">
+    <SapporoGameIsland client:load compareHref="/" />
+  </main>
+</BaseLayout>

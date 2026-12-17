@@ -23,6 +23,7 @@ interface GameHudProps {
   readonly trackKind: TrackKind;
   readonly showMobileController: boolean;
   readonly hasMovedOnce: boolean;
+  readonly compareHref?: string;
   readonly onToggleSnowFx: () => void;
   readonly onToggleZoom: () => void;
   readonly onCycleTrack: () => void;
@@ -46,6 +47,7 @@ export function GameHud({
   trackKind,
   showMobileController,
   hasMovedOnce,
+  compareHref,
   onToggleSnowFx,
   onToggleZoom,
   onCycleTrack,
@@ -154,6 +156,15 @@ export function GameHud({
             <Gamepad2 className="h-3.5 w-3.5" />
             <span className="hidden md:inline">Pad</span>
           </button>
+
+          {compareHref && (
+            <a
+              href={compareHref}
+              className="inline-flex items-center gap-1 rounded-xl border border-slate-700/80 bg-[#0F172A]/88 px-2.5 py-1.5 font-mono-beacon text-[11px] font-semibold text-[#F59E0B] shadow-lg backdrop-blur-md transition hover:border-[#F59E0B]"
+            >
+              ← Micro-Site
+            </a>
+          )}
         </div>
       </header>
 
