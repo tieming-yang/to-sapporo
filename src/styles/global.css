@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --bg-powder-top: #EEF3F9;
+  --bg-powder-base: #E3ECF6;
+  --ink-night: #0F172A;
+  --ink-muted: #475569;
+  --accent-lantern: #DF4B38;
+  --accent-amber: #F59E0B;
+  --accent-beacon: #38BDF8;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background-color: #0B1324;
+  color: var(--ink-night);
+  font-family: "Plus Jakarta Sans", "Noto Sans JP", "Noto Sans TC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-pixel {
+  font-family: "Silkscreen", "JetBrains Mono", monospace;
+}
+
+.font-mono-beacon {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.pixel-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.pixel-panel {
+  box-shadow:
+    0 0 0 2px #0F172A,
+    4px 4px 0 0 rgba(15, 23, 42, 0.72);
+}
+
+.snow-emboss-card {
+  background: linear-gradient(155deg, var(--bg-powder-top) 0%, var(--bg-powder-base) 100%);
+  box-shadow:
+    inset 2px 2px 5px rgba(100, 125, 155, 0.28),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.85),
+    0 2px 8px rgba(15, 23, 42, 0.16);
+}

@@ -1,0 +1,39 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  readonly title?: string;
+  readonly description?: string;
+}
+
+const {
+  title = 'From everywhere, to Sapporo. — Interactive Pixel Winter Map',
+  description = 'Explore a playable 2.5D isometric pixel-art winter Sapporo with our visiting alien: taste steaming Susukino miso ramen, carve Ski-jo powder, visit Hokkaido Jingu, read the snow Kanban, and watch the 20-second Reel at Sapporo TV Tower.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta name="theme-color" content="#0B1324" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@400;600;700&family=Noto+Sans+SC:wght@400;600;700&family=Noto+Sans+TC:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
