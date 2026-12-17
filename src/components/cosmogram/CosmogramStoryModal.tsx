@@ -15,8 +15,8 @@ interface CosmogramStoryModalProps {
 }
 
 /**
- * Fullscreen 9:16 Instagram Story viewer cycling across @gx089.442b's 5 highlights
- * with segmented top progress bars and tap/keyboard stepping.
+ * Edge-to-edge 100dvh mobile fullscreen (and 9:16 desktop theater) Instagram Story
+ * viewer cycling across @gx089.442b's 5 highlights with segmented progress bars.
  */
 export function CosmogramStoryModal({
   activeStoryId,
@@ -31,6 +31,9 @@ export function CosmogramStoryModal({
   const story = COSMOGRAM_STORIES[activeIndex] ?? COSMOGRAM_STORIES[0];
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const goPrev = (): void => {
       if (activeIndex > 0) {
         onSelectStory(COSMOGRAM_STORIES[activeIndex - 1].id);
@@ -52,8 +55,12 @@ export function CosmogramStoryModal({
         goNext();
       }
     };
+
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeIndex, onClose, onSelectStory]);
 
   const handlePrev = (): void => {
@@ -72,7 +79,7 @@ export function CosmogramStoryModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/92 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black p-0 sm:bg-black/92 sm:p-6 sm:backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label={`Story highlight: ${story.title.en}`}
@@ -93,8 +100,8 @@ export function CosmogramStoryModal({
         <ChevronLeft className="h-5 w-5" />
       </button>
 
-      {/* 9:16 Story Frame */}
-      <div className="relative aspect-[9/16] w-full max-w-[380px] overflow-hidden rounded-2xl border border-[#262626] bg-[#0B0E14] shadow-2xl">
+      {/* Fullscreen Mobile Edge-to-Edge / Desktop 9:16 Story Frame */}
+      <div className="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#0B0E14] sm:aspect-[9/16] sm:h-auto sm:w-full sm:max-w-[380px] sm:rounded-2xl sm:border sm:border-[#262626] sm:shadow-2xl">
         <img
           src={story.imageSrc}
           alt={story.title.en}
@@ -104,15 +111,15 @@ export function CosmogramStoryModal({
         {/* Top & Bottom Contrast Scrims */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-black/80 to-transparent"
+          className="pointer-events-none absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-black/80 to-transparent"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-black/90 via-black/60 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-48 bg-gradient-to-t from-black/92 via-black/60 to-transparent"
         />
 
         {/* Segmented Progress Bars */}
-        <div className="absolute inset-x-3 top-3 z-20 flex gap-1.5">
+        <div className="absolute inset-x-3 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex gap-1.5">
           {COSMOGRAM_STORIES.map((item, idx) => (
             <button
               key={item.id}
@@ -131,7 +138,7 @@ export function CosmogramStoryModal({
         </div>
 
         {/* Story Author Header */}
-        <div className="absolute inset-x-3 top-6 z-20 flex items-center justify-between">
+        <div className="absolute inset-x-3 top-[max(1.6rem,calc(env(safe-area-inset-top)+0.9rem))] z-20 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <img
               src={COSMOGRAM_PROFILE.avatarSrc}
@@ -174,7 +181,7 @@ export function CosmogramStoryModal({
         />
 
         {/* Bottom Caption Overlay */}
-        <div className="absolute inset-x-4 bottom-5 z-20 space-y-2">
+        <div className="absolute inset-x-4 bottom-[max(1.25rem,env(safe-area-inset-bottom))] z-20 space-y-2">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-[#38BDF8]">
             {story.title[lang]}
           </div>

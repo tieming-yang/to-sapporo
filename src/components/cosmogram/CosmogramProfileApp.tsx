@@ -169,7 +169,7 @@ export function CosmogramProfileApp(): ReactElement {
     <div id="top" className="min-h-[100dvh] bg-black text-[#F5F5F5]">
       <CosmogramTopBar lang={lang} onSelectLang={setLang} />
 
-      <main className="mx-auto max-w-[935px] pb-10">
+      <main className={`mx-auto max-w-[935px] ${activeTab === 'reels' ? 'pb-0 md:pb-10' : 'pb-8'}`}>
         <CosmogramProfileHeader
           postCount={COSMOGRAM_POSTS.length}
           isFollowing={persistedState.isFollowing}
@@ -182,7 +182,7 @@ export function CosmogramProfileApp(): ReactElement {
         {/* Instagram Profile Section Tabs */}
         <div
           ref={tabsAnchorRef}
-          className="mt-2 border-t border-[#262626]"
+          className="mt-2 scroll-mt-14 border-t border-[#262626]"
           role="tablist"
           aria-label="Profile views"
         >
@@ -206,7 +206,15 @@ export function CosmogramProfileApp(): ReactElement {
               type="button"
               role="tab"
               aria-selected={activeTab === 'reels'}
-              onClick={() => setActiveTab('reels')}
+              onClick={() => {
+                setActiveTab('reels');
+                if (window.innerWidth < 768) {
+                  tabsAnchorRef.current?.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start',
+                  });
+                }
+              }}
               className={`-mt-[1px] inline-flex items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
                 activeTab === 'reels'
                   ? 'border-white text-white'
@@ -248,9 +256,16 @@ export function CosmogramProfileApp(): ReactElement {
             <CosmogramReelsTab
               reelPost={pinnedReelPost}
               isLiked={persistedState.likedPostIds.includes(pinnedReelPost.id)}
+              isFollowing={persistedState.isFollowing}
+              commentCount={
+                pinnedReelPost.comments.length +
+                (persistedState.userCommentsByPostId[pinnedReelPost.id]?.length ?? 0)
+              }
               lang={lang}
               onToggleLike={(postId) => handleToggleLike(postId)}
+              onToggleFollow={handleToggleFollow}
               onSelectPin={(pinId) => handleOpenBeaconTab(pinId)}
+              onOpenComments={() => setSelectedPostId(pinnedReelPost.id)}
             />
           )}
 
@@ -269,10 +284,13 @@ export function CosmogramProfileApp(): ReactElement {
       {selectedPost && (
         <CosmogramPostModal
           post={selectedPost}
+          postIndex={selectedPostIndex}
+          totalPosts={COSMOGRAM_POSTS.length}
           hasPrev={selectedPostIndex > 0}
           hasNext={selectedPostIndex < COSMOGRAM_POSTS.length - 1}
           isLiked={persistedState.likedPostIds.includes(selectedPost.id)}
           isSaved={persistedState.savedPostIds.includes(selectedPost.id)}
+          isFollowing={persistedState.isFollowing}
           userComments={persistedState.userCommentsByPostId[selectedPost.id] ?? []}
           lang={lang}
           onPrev={() => {
@@ -288,6 +306,7 @@ export function CosmogramProfileApp(): ReactElement {
           onClose={() => setSelectedPostId(null)}
           onToggleLike={handleToggleLike}
           onToggleSave={handleToggleSave}
+          onToggleFollow={handleToggleFollow}
           onJumpToBeaconPin={(pinId) => handleOpenBeaconTab(pinId)}
           onSubmitComment={handleSubmitComment}
         />
