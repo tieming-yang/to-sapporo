@@ -51,7 +51,7 @@ export function CampaignMicroSite(): ReactElement {
   );
 
   const [activeTrack, setActiveTrack] = useState<TrackKind>('boot');
-  const [snowFxEnabled, setSnowFxEnabled] = useState(true);
+  const [snowFxEnabled] = useState(true);
   const [seekState, setSeekState] = useState<{
     clipId?: number;
     revision: number;
@@ -102,12 +102,7 @@ export function CampaignMicroSite(): ReactElement {
 
   return (
     <div className="relative min-h-[100dvh] w-full">
-      <PowderSnowCanvas
-        activeTrack={activeTrack}
-        snowFxEnabled={snowFxEnabled}
-        onSelectTrack={setActiveTrack}
-        onToggleSnowFx={() => setSnowFxEnabled((prev) => !prev)}
-      />
+      <PowderSnowCanvas snowFxEnabled={snowFxEnabled} />
 
       <main className="relative z-10">
         <HeroReelSection

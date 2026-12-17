@@ -8,6 +8,12 @@
   --accent-lantern: #DF4B38;
   --accent-amber: #F59E0B;
   --accent-beacon: #38BDF8;
+  --riso-paper: #F4F1EA;
+  --riso-paper-card: #FAF8F3;
+  --riso-cobalt: #16325C;
+  --riso-cobalt-soft: #4A6B94;
+  --riso-vermilion: #D8432E;
+  --riso-teal: #246A87;
 }
 
 html {
@@ -37,10 +43,21 @@ body.layout-game {
 }
 
 body.layout-campaign {
+  position: relative;
   min-height: 100dvh;
   overflow-x: hidden;
-  background: linear-gradient(180deg, var(--bg-powder-top) 0%, var(--bg-powder-base) 100%);
-  color: var(--ink-night);
+  background-color: var(--riso-paper);
+  color: var(--riso-cobalt);
+}
+
+body.layout-campaign::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.8'/%3E%3C/svg%3E");
 }
 
 .font-pixel {
@@ -76,18 +93,31 @@ body.layout-campaign {
     0 2px 8px rgba(15, 23, 42, 0.12);
 }
 
+.riso-headline {
+  color: var(--riso-cobalt);
+  text-shadow: 2.5px 2px 0 rgba(216, 67, 46, 0.78);
+}
+
+.riso-perforation-v {
+  border-left: 1.5px dashed var(--riso-vermilion);
+}
+
+.riso-perforation-h {
+  border-top: 1.5px dashed var(--riso-vermilion);
+}
+
 .tilt-perspective {
   perspective: 1100px;
 }
 
-@keyframes snowPuffEnter {
+@keyframes risoStampEnter {
   0% {
     opacity: 0;
-    transform: translateY(8px) scale(0.94);
+    transform: translateY(6px) scale(0.96);
   }
-  55% {
+  60% {
     opacity: 1;
-    transform: translateY(-2px) scale(1.02);
+    transform: translateY(-1px) scale(1.01);
   }
   100% {
     opacity: 1;
@@ -95,15 +125,15 @@ body.layout-campaign {
   }
 }
 
-.snow-puff-enter {
-  animation: snowPuffEnter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+.riso-stamp-enter {
+  animation: risoStampEnter 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .snow-puff-enter {
+  .riso-stamp-enter {
     animation: none;
   }
 }
