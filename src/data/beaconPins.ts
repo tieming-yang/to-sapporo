@@ -1,4 +1,4 @@
-/** Interactive wrist-beacon pin metadata for the panoramic Hokkaido pocket map. */
+/** Interactive wrist-beacon pin metadata mapped to public/images/sapporo-pocket-map.jpg (1344x756). */
 export interface BeaconPin {
   readonly id:
     | 'susukino'
@@ -19,7 +19,7 @@ export interface BeaconPin {
   readonly svgY: number;
 }
 
-/** Five interactive wrist-beacon coordinate pins across the 860x320 panoramic pocket map. */
+/** Five interactive wrist-beacon coordinate pins positioned directly on the 1344x756 pocket map. */
 export const BEACON_PINS: readonly BeaconPin[] = [
   {
     id: 'susukino',
@@ -33,8 +33,8 @@ export const BEACON_PINS: readonly BeaconPin[] = [
       'Followed a glowing red lantern out of the dusk snowfall. First bite of steaming Sapporo miso ramen triggered an involuntary second vertical eye opening. Highly recommended.',
     humanTip: 'Ganso Sapporo Ramen Yokocho · Chuo Ward',
     coordinates: '43.0554° N, 141.3533° E',
-    svgX: 592,
-    svgY: 204,
+    svgX: 868,
+    svgY: 468,
   },
   {
     id: 'powder-slopes',
@@ -48,8 +48,8 @@ export const BEACON_PINS: readonly BeaconPin[] = [
       'Dry, weightless Hokkaido snow crystals. Custom board carved cleanly with minimal gravitational resistance.',
     humanTip: 'Sapporo Teine & Mt. Moiwa · 30–40 min from city center',
     coordinates: '43.0480° N, 141.2015° E',
-    svgX: 288,
-    svgY: 168,
+    svgX: 412,
+    svgY: 422,
   },
   {
     id: 'jozankei-onsen',
@@ -63,8 +63,8 @@ export const BEACON_PINS: readonly BeaconPin[] = [
       'Sub-zero snowfall above, steaming mineral water below. Balanced a folded white Earth towel on head for thermal equilibrium, then transmitted coordinates home.',
     humanTip: 'Jozankei Onsen Valley · 1 hr south of central Sapporo',
     coordinates: '42.9655° N, 141.1636° E',
-    svgX: 372,
-    svgY: 256,
+    svgX: 636,
+    svgY: 678,
   },
   {
     id: 'odori-tv-tower',
@@ -78,8 +78,8 @@ export const BEACON_PINS: readonly BeaconPin[] = [
       'Fellow travellers arriving from every sector. Blending in effortlessly with winter scarves, snow sculptures, and street snacks beneath the glowing tower.',
     humanTip: 'Odori Park & Sapporo TV Tower · Chuo Ward',
     coordinates: '43.0611° N, 141.3564° E',
-    svgX: 626,
-    svgY: 126,
+    svgX: 892,
+    svgY: 368,
   },
   {
     id: 'niseko-basecamp',
@@ -93,7 +93,7 @@ export const BEACON_PINS: readonly BeaconPin[] = [
       'Secondary signal detected beneath Mt. Yotei: deeper powder and private onsen chalets for travellers converting a short visit into a proper winter stay.',
     humanTip: 'Niseko & Furano Region · Hokkaido Winter Living',
     coordinates: '42.8622° N, 140.6991° E',
-    svgX: 112,
-    svgY: 176,
+    svgX: 235,
+    svgY: 280,
   },
 ];

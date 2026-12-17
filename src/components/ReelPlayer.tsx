@@ -169,29 +169,80 @@ export function ReelPlayer({
         }
       />
 
-      {/* Resting 9:16 Risograph Poster Plate (clean full-bleed illustration) */}
+      {/* Resting 9:16 Risograph Video Placeholder (ready for exported MP4 drop-in) */}
       {isRiso && !playbackActive && (
         <button
           type="button"
           onClick={handleActivatePlayback}
-          aria-label="Play 20-second Sapporo winter film"
-          className="group relative block h-full w-full cursor-pointer overflow-hidden bg-[#183660] p-0 text-left focus:outline-none"
+          aria-label="Preview 20-second Sapporo winter video placeholder"
+          className="group relative flex h-full w-full cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#EDE8DD] p-4 text-center focus:outline-none"
         >
-          <img
-            src="/images/sapporo-reel-poster.jpg"
-            alt="1970s risograph illustration of a snowy Sapporo streetcar and ramen stall with a one-eyed alien traveller"
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.015]"
-          />
-          <span className="pointer-events-none absolute inset-0 flex items-center justify-center bg-[#183660]/0 opacity-0 transition duration-200 group-hover:bg-[#183660]/25 group-hover:opacity-100">
-            <span className="flex h-12 w-12 items-center justify-center border-[1.5px] border-[#F3EFE6] bg-[#183660]/90 text-[#F3EFE6]">
-              <Play className="ml-0.5 h-5 w-5" />
+          {/* Architectural diagonal placeholder crosshairs */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 178"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full text-[#183660]/20"
+          >
+            <line x1="0" y1="0" x2="100" y2="178" stroke="currentColor" strokeWidth="0.6" />
+            <line x1="100" y1="0" x2="0" y2="178" stroke="currentColor" strokeWidth="0.6" />
+          </svg>
+
+          <div className="relative z-10 border-[1.5px] border-[#183660] bg-[#FAF8F3] px-4 py-4">
+            <span className="mx-auto mb-2.5 flex h-9 w-9 items-center justify-center border border-[#183660] bg-[#F3EFE6] text-[#D85A44] transition group-hover:bg-[#D85A44] group-hover:text-[#FAF8F3]">
+              <Play className="ml-0.5 h-4 w-4" />
             </span>
-          </span>
+            <p className="font-mono-beacon text-[11px] font-extrabold tracking-widest text-[#183660]">
+              9:16 VIDEO PLACEHOLDER
+            </p>
+            <p className="mt-1 font-mono-beacon text-[10px] font-bold text-[#D85A44]">
+              20S REEL · 0:00–0:20
+            </p>
+            <p className="mt-2 font-mono-beacon text-[8.5px] text-[#4A6B94]">
+              /video/from-everywhere-to-sapporo.mp4
+            </p>
+          </div>
         </button>
       )}
 
-      {/* Active 8-Clip Storyboard Fallback */}
-      {playbackActive && usingStoryboard && (
+      {/* Active Placeholder Timecode / Storyboard Mode */}
+      {playbackActive && usingStoryboard && isRiso && (
+        <div className="relative flex h-full w-full flex-col justify-between bg-[#EDE8DD] p-4 pb-14 text-[#183660]">
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 178"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full text-[#183660]/15"
+          >
+            <line x1="0" y1="0" x2="100" y2="178" stroke="currentColor" strokeWidth="0.6" />
+            <line x1="100" y1="0" x2="0" y2="178" stroke="currentColor" strokeWidth="0.6" />
+          </svg>
+
+          <div className="relative z-10 flex items-center justify-between border-b border-[#183660]/30 pb-2 font-mono-beacon text-[10px] font-bold">
+            <span>CLIP 0{activeClip.id}/08</span>
+            <span className="text-[#D85A44]">{activeClip.timestampLabel}</span>
+          </div>
+
+          <div className="relative z-10 my-auto border-[1.5px] border-[#183660] bg-[#FAF8F3] p-4 text-center">
+            <p className="font-mono-beacon text-[9px] font-bold uppercase tracking-widest text-[#D85A44]">
+              VIDEO PLACEHOLDER · PREVIEW BEAT
+            </p>
+            <h4 className="mt-2 text-sm font-extrabold uppercase tracking-tight text-[#183660]">
+              {activeClip.title}
+            </h4>
+            <p className="mt-1.5 text-xs leading-relaxed text-[#4A6B94]">
+              {activeClip.sceneDesc}
+            </p>
+          </div>
+
+          <div className="relative z-10 border border-[#183660]/35 bg-[#FAF8F3] px-2.5 py-1.5 font-mono-beacon text-[9px] text-[#183660]">
+            Drop MP4 into /public/video/ to play final cut
+          </div>
+        </div>
+      )}
+
+      {/* Modal 8-Clip Storyboard Mode (/pixel-game) */}
+      {playbackActive && usingStoryboard && !isRiso && (
         <div
           className={
             isRiso

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useSyncExternalStore, type ReactElement } from 'react';
 import {
+  ALL_FOOTPRINT_SHAPES,
   createSnowCanvasState,
   renderSnowCanvasFrame,
   stepSnowCanvasState,
+  type AutoFootprintShape,
+  type FootprintSpriteMap,
   type SnowCanvasState,
 } from '../lib/snowCanvasEngine';
 
@@ -23,9 +26,8 @@ function usePrefersReducedMotion(): boolean {
 }
 
 /**
- * Layer 0 autonomous multi-shape risograph footprint canvas. Unseen travellers
- * and winter creatures step organically across open snow margins with zero user
- * pointer interaction or floating toolbar chrome.
+ * Layer 0 autonomous multi-shape risograph footprint canvas stamping exact
+ * reference cutouts along the outer snow margins.
  */
 export function PowderSnowCanvas({
   snowFxEnabled,
@@ -33,6 +35,7 @@ export function PowderSnowCanvas({
   const prefersReducedMotion = usePrefersReducedMotion();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const stateRef = useRef<SnowCanvasState | null>(null);
+  const spritesRef = useRef<Partial<Record<AutoFootprintShape, HTMLImageElement>>>({});
   const snowFxRef = useRef<boolean>(snowFxEnabled);
   const reducedMotionRef = useRef<boolean>(prefersReducedMotion);
 
@@ -49,6 +52,27 @@ export function PowderSnowCanvas({
       };
     }
   }, [prefersReducedMotion]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const loaded: Partial<Record<AutoFootprintShape, HTMLImageElement>> = {};
+
+    for (const shape of ALL_FOOTPRINT_SHAPES) {
+      const img = new Image();
+      img.decoding = 'async';
+      img.onload = () => {
+        if (!cancelled) {
+          loaded[shape] = img;
+          spritesRef.current = { ...loaded };
+        }
+      };
+      img.src = `/images/footprints/${shape}.png`;
+    }
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -100,6 +124,7 @@ export function PowderSnowCanvas({
           height,
           dpr,
           snowFxRef.current,
+          spritesRef.current as FootprintSpriteMap,
         );
       }
 

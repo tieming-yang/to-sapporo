@@ -7,24 +7,29 @@ export const MAX_USER_STAMPS = 72;
 /** Target number of active autonomous footprint walkers traversing open snow. */
 export const TARGET_ACTIVE_WALKERS = 3;
 
-/** Six distinct winter footprint shapes appearing autonomously across open snow. */
+/** Six distinct winter footprint shapes extracted from the Direction C reference. */
 export type AutoFootprintShape =
   | 'boot'
   | 'geta'
+  | 'snowshoe'
   | 'fox'
-  | 'alien'
   | 'bird'
-  | 'ski';
+  | 'alien';
 
 /** Exhaustive ordered list of autonomous snow footprint shapes. */
 export const ALL_FOOTPRINT_SHAPES: readonly AutoFootprintShape[] = [
   'boot',
   'geta',
+  'snowshoe',
   'fox',
-  'alien',
   'bird',
-  'ski',
+  'alien',
 ];
+
+/** Optional map of preloaded risograph footprint PNG sprites keyed by shape. */
+export type FootprintSpriteMap = Readonly<
+  Partial<Record<AutoFootprintShape, CanvasImageSource>>
+>;
 
 /** Stamped risograph footprint impression on the Layer 0 snow-paper canvas. */
 export interface SnowFootprintStamp {
@@ -99,8 +104,9 @@ function randomInRange(
 }
 
 /**
- * Generates subtle pre-stamped left and right margin trails mixing winter
- * boots, wooden geta, Hokkaido fox paws, and 3-toed alien prints.
+ * Generates subtle pre-stamped outer left and right margin trails matching
+ * the Direction C reference (boots, wooden geta, snow prints, fox paws,
+ * bird prints, and 3-toed alien tracks).
  */
 export function createAmbientMarginTracks(
   viewportWidth: number,
@@ -111,36 +117,38 @@ export function createAmbientMarginTracks(
   const stamps: SnowFootprintStamp[] = [];
   let id = 1;
 
-  // Outer left margin curving gently downward (lugged boots & wooden geta)
-  const leftBaseX = Math.max(18, Math.min(82, width * 0.042));
+  // Outer left margin curving gently downward (boot, geta, snowshoe)
+  const leftBaseX = Math.max(20, Math.min(84, width * 0.044));
+  const leftShapes: readonly AutoFootprintShape[] = ['boot', 'geta', 'snowshoe'];
   for (let i = 0; i < 8; i += 1) {
     const t = i / 7;
-    const rawX = leftBaseX + Math.sin(t * 2.1) * 14 + t * 18;
+    const rawX = leftBaseX + Math.sin(t * 2.1) * 14 + t * 16;
     stamps.push({
       id,
       x: Math.min(width * 0.11, rawX),
-      y: 64 + t * Math.min(540, height - 120),
-      angleRad: Math.PI / 2 - 0.16,
+      y: 62 + t * Math.min(540, height - 120),
+      angleRad: Math.PI / 2 - 0.18,
       side: i % 2 === 0 ? -1 : 1,
-      shape: i < 4 ? 'boot' : 'geta',
+      shape: leftShapes[Math.floor((i / 8) * leftShapes.length)] ?? 'boot',
       ageMs: 0,
       permanent: true,
     });
     id += 1;
   }
 
-  // Outer right margin curving gently downward (Hokkaido fox paws & 3-toed alien tracks)
-  const rightBaseX = width - Math.max(18, Math.min(82, width * 0.042));
+  // Outer right margin curving gently downward (fox, bird, alien)
+  const rightBaseX = width - Math.max(20, Math.min(84, width * 0.044));
+  const rightShapes: readonly AutoFootprintShape[] = ['fox', 'bird', 'alien'];
   for (let i = 0; i < 8; i += 1) {
     const t = i / 7;
-    const rawX = rightBaseX - Math.sin(t * 2.3) * 14 - t * 18;
+    const rawX = rightBaseX - Math.sin(t * 2.3) * 14 - t * 16;
     stamps.push({
       id,
       x: Math.max(width * 0.89, rawX),
-      y: 78 + t * Math.min(540, height - 130),
-      angleRad: Math.PI / 2 + 0.14,
+      y: 72 + t * Math.min(540, height - 130),
+      angleRad: Math.PI / 2 + 0.15,
       side: i % 2 === 0 ? -1 : 1,
-      shape: i < 4 ? 'fox' : 'alien',
+      shape: rightShapes[Math.floor((i / 8) * rightShapes.length)] ?? 'alien',
       ageMs: 0,
       permanent: true,
     });
@@ -158,7 +166,7 @@ function createInitialSnowflakes(
   const h = Math.max(480, viewportHeight);
   const flakes: FallingSnowflake[] = [];
 
-  for (let i = 0; i < 44; i += 1) {
+  for (let i = 0; i < 40; i += 1) {
     const depth = 0.45 + ((i * 23) % 55) / 100;
     flakes.push({
       x: (i * 97 + 19) % Math.floor(w),
@@ -189,7 +197,7 @@ function spawnWalker(
   const laneRoll = nextRandom(seed);
   seed = laneRoll.nextSeed;
 
-  // Choose strictly far-left (1.5%..11%) or far-right (89%..98.5%) outer margin lanes
+  // Strictly outer left (1.5%..10.5%) or outer right (89.5%..98.5%) margins
   let startX: number;
   let startY: number;
   let baseHeading: number;
@@ -216,11 +224,11 @@ function spawnWalker(
   seed = headingJitter.nextSeed;
   const turnR = randomInRange(-0.045, 0.045, seed);
   seed = turnR.nextSeed;
-  const intervalR = randomInRange(550, 820, seed);
+  const intervalR = randomInRange(560, 840, seed);
   seed = intervalR.nextSeed;
-  const strideR = randomInRange(28, 38, seed);
+  const strideR = randomInRange(34, 46, seed);
   seed = strideR.nextSeed;
-  const stepsR = randomInRange(10, 20, seed);
+  const stepsR = randomInRange(9, 18, seed);
   seed = stepsR.nextSeed;
 
   return {
@@ -242,8 +250,8 @@ function spawnWalker(
 }
 
 /**
- * Creates the initial Layer 0 snow-paper state with pre-stamped margin tracks
- * and autonomous multi-shape winter walkers.
+ * Creates the initial Layer 0 snow-paper state with pre-stamped outer-margin
+ * reference tracks and autonomous multi-shape winter walkers.
  */
 export function createSnowCanvasState(
   viewportWidth: number,
@@ -286,8 +294,8 @@ function appendTransientStamp(
 }
 
 /**
- * Advances autonomous multi-shape footprint walkers, ages transient prints over
- * 18 seconds, and updates falling snow specks when motion is permitted.
+ * Advances autonomous multi-shape footprint walkers inside outer snow margins,
+ * ages transient prints over 18 seconds, and updates falling snow specks.
  */
 export function stepSnowCanvasState(
   state: SnowCanvasState,
@@ -401,178 +409,73 @@ export function stepSnowCanvasState(
   };
 }
 
-function drawShapePath(
-  ctx: CanvasRenderingContext2D,
-  shape: AutoFootprintShape,
-  fill: string,
-  stroke: string,
-): void {
-  ctx.fillStyle = fill;
-  ctx.strokeStyle = stroke;
-  ctx.lineWidth = 0.85;
-
-  switch (shape) {
-    case 'boot': {
-      // Lugged winter boot: distinct heel block + ribbed forefoot sole
-      ctx.beginPath();
-      ctx.roundRect(-8, -3.5, 4.5, 7, 1.5);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.beginPath();
-      ctx.roundRect(-1.5, -4.2, 9.5, 8.4, 3.2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = fill;
-      ctx.lineWidth = 1.1;
-      for (const tx of [1, 3.5, 6]) {
-        ctx.beginPath();
-        ctx.moveTo(tx, -3);
-        ctx.lineTo(tx, 3);
-        ctx.stroke();
-      }
-      return;
-    }
-    case 'geta': {
-      // Japanese wooden geta sandal with V-shaped hanao strap gap
-      ctx.beginPath();
-      ctx.roundRect(-7.5, -4.5, 15, 9, 2.2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.strokeStyle = stroke;
-      ctx.lineWidth = 1.3;
-      ctx.beginPath();
-      ctx.moveTo(-4.5, -2.8);
-      ctx.lineTo(4.2, 0);
-      ctx.lineTo(-4.5, 2.8);
-      ctx.stroke();
-      return;
-    }
-    case 'fox': {
-      // Hokkaido Kitakitsune paw: central pad + 4 oval toe beans
-      ctx.beginPath();
-      ctx.ellipse(-2.2, 0, 3.4, 2.9, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      for (const [tx, ty] of [
-        [2.6, -4.1],
-        [4.8, -1.5],
-        [4.8, 1.5],
-        [2.6, 4.1],
-      ] as const) {
-        ctx.beginPath();
-        ctx.ellipse(tx, ty, 1.7, 1.25, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      return;
-    }
-    case 'alien': {
-      // Quirky 3-toed splayed cosmic track
-      ctx.beginPath();
-      ctx.ellipse(-4.5, 0, 3.2, 2.4, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.lineWidth = 1.5;
-      for (const [tx, ty] of [
-        [5.5, -4.5],
-        [7.2, 0],
-        [5.5, 4.5],
-      ] as const) {
-        ctx.beginPath();
-        ctx.moveTo(-2, 0);
-        ctx.lineTo(tx, ty);
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(tx, ty, 1.7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      return;
-    }
-    case 'bird': {
-      // Three-talon snow crane / crow print
-      ctx.lineWidth = 1.25;
-      for (const angle of [-0.52, 0, 0.52]) {
-        ctx.beginPath();
-        ctx.moveTo(-2, 0);
-        ctx.lineTo(-2 + Math.cos(angle) * 9, Math.sin(angle) * 9);
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.moveTo(-2, 0);
-      ctx.lineTo(-6, 0);
-      ctx.stroke();
-      return;
-    }
-    case 'ski': {
-      // Parallel Hokkaido powder ski-edge track marks
-      ctx.lineWidth = 1.4;
-      ctx.beginPath();
-      ctx.moveTo(-12, -2.5);
-      ctx.lineTo(12, -2.5);
-      ctx.moveTo(-12, 2.5);
-      ctx.lineTo(12, 2.5);
-      ctx.stroke();
-      return;
-    }
+function getSpriteSize(sprite: CanvasImageSource): { width: number; height: number } {
+  if ('naturalWidth' in sprite) {
+    return {
+      width: (sprite as HTMLImageElement).naturalWidth,
+      height: (sprite as HTMLImageElement).naturalHeight,
+    };
   }
+  if ('width' in sprite && 'height' in sprite) {
+    return {
+      width: Number(sprite.width) || 0,
+      height: Number(sprite.height) || 0,
+    };
+  }
+  return { width: 0, height: 0 };
 }
 
 /**
- * Draws a single 1970s risograph Prussian-cobalt footprint impression with
- * subtle misregistration ghost ink on cream snow paper.
+ * Draws a single footprint using the extracted transparent risograph PNG
+ * sprite from the reference poster (with a subtle ink dot fallback before load).
  */
 export function drawRisographFootprint(
   ctx: CanvasRenderingContext2D,
   stamp: SnowFootprintStamp,
   opacityScale = 1,
+  sprites?: FootprintSpriteMap,
 ): void {
   const rawLife = stamp.permanent
-    ? 0.62
+    ? 0.92
     : Math.max(0, 1 - stamp.ageMs / STAMP_TTL_MS);
-  const baseLife = rawLife * opacityScale;
-  if (baseLife <= 0.02) {
+  const alpha = rawLife * opacityScale;
+  if (alpha <= 0.02) {
     return;
   }
 
-  const lateral = stamp.shape === 'ski' ? 0 : stamp.side * 6.5;
+  const lateral = stamp.side * 9;
   const ox = -Math.sin(stamp.angleRad) * lateral;
   const oy = Math.cos(stamp.angleRad) * lateral;
 
   ctx.save();
   ctx.translate(stamp.x + ox, stamp.y + oy);
-  ctx.rotate(stamp.angleRad);
+  ctx.rotate(stamp.angleRad + Math.PI / 2);
+  ctx.globalAlpha = Math.min(1, alpha);
 
-  // Subtle vermilion / teal misregistration shadow pass
-  ctx.save();
-  ctx.translate(1.1, 0.9);
-  const ghostColor =
-    stamp.shape === 'alien'
-      ? `rgba(36, 106, 135, ${(0.22 * baseLife).toFixed(3)})`
-      : `rgba(216, 67, 46, ${(0.14 * baseLife).toFixed(3)})`;
-  drawShapePath(ctx, stamp.shape, ghostColor, ghostColor);
-  ctx.restore();
+  const sprite = sprites?.[stamp.shape];
+  if (sprite) {
+    const dims = getSpriteSize(sprite);
+    if (dims.width > 0 && dims.height > 0) {
+      const spriteScale = 0.82;
+      const drawW = dims.width * spriteScale;
+      const drawH = dims.height * spriteScale;
+      ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+      ctx.restore();
+      return;
+    }
+  }
 
-  // Primary Prussian cobalt risograph ink impression
-  drawShapePath(
-    ctx,
-    stamp.shape,
-    `rgba(22, 50, 92, ${(0.28 * baseLife).toFixed(3)})`,
-    `rgba(22, 50, 92, ${(0.48 * baseLife).toFixed(3)})`,
-  );
-
+  // Minimal fallback while sprites finish decoding in the browser
+  ctx.fillStyle = 'rgba(24, 54, 96, 0.25)';
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 5, 8, 0, 0, Math.PI * 2);
+  ctx.fill();
   ctx.restore();
 }
 
 /**
- * Renders the full Layer 0 risograph snow-paper canvas (autonomous multi-shape
- * footprints and soft ink-speck snowfall).
+ * Renders the full Layer 0 risograph snow-paper canvas (extracted reference
+ * footprint sprites and soft ink-speck snowfall).
  */
 export function renderSnowCanvasFrame(
   ctx: CanvasRenderingContext2D,
@@ -581,18 +484,19 @@ export function renderSnowCanvasFrame(
   viewportHeight: number,
   dpr: number,
   snowFxEnabled: boolean,
+  sprites?: FootprintSpriteMap,
 ): void {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, viewportWidth, viewportHeight);
 
-  const opacityScale = viewportWidth < 760 ? 0.22 : 1;
+  const opacityScale = viewportWidth < 760 ? 0.24 : 1;
   for (const stamp of state.stamps) {
-    drawRisographFootprint(ctx, stamp, opacityScale);
+    drawRisographFootprint(ctx, stamp, opacityScale, sprites);
   }
 
   if (snowFxEnabled) {
     for (const flake of state.snowflakes) {
-      ctx.fillStyle = `rgba(22, 50, 92, ${(flake.opacity * 0.45).toFixed(2)})`;
+      ctx.fillStyle = `rgba(24, 54, 96, ${(flake.opacity * 0.42).toFixed(2)})`;
       ctx.beginPath();
       ctx.arc(flake.x, flake.y, flake.radius, 0, Math.PI * 2);
       ctx.fill();
