@@ -39,8 +39,9 @@ function useSearchString(): string {
 }
 
 /**
- * Root interactive island for the "From everywhere, to Sapporo." campaign
- * micro-site combining Layer 0 powder-snow canvas with Sections 1-4.
+ * Root interactive island for the "From everywhere, to Sapporo." 1970s
+ * Risograph campaign micro-site combining autonomous snow footprints with
+ * Sections 1-4.
  */
 export function CampaignMicroSite(): ReactElement {
   const isHydrated = useIsHydrated();
@@ -50,7 +51,6 @@ export function CampaignMicroSite(): ReactElement {
     [searchString],
   );
 
-  const [activeTrack, setActiveTrack] = useState<TrackKind>('boot');
   const [snowFxEnabled, setSnowFxEnabled] = useState(true);
   const [seekState, setSeekState] = useState<{
     clipId?: number;
@@ -116,11 +116,9 @@ export function CampaignMicroSite(): ReactElement {
 
         <FootprintGuestbook
           entries={guestbookResult.entries}
-          activeTrack={activeTrack}
           storageWarning={
             guestbookResult.status === 'recovered' ? guestbookResult.warning : null
           }
-          onSelectTrack={setActiveTrack}
           onSubmitEntry={handleSubmitEntry}
         />
       </main>
