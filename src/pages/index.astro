@@ -1,10 +1,8 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SapporoGameIsland } from '../components/SapporoGameIsland';
+import { CampaignMicroSite } from '../components/CampaignMicroSite';
 ---
 
-<BaseLayout>
-  <main class="relative h-[100dvh] w-[100dvw] overflow-hidden bg-[#0B1324]">
-    <SapporoGameIsland client:load />
-  </main>
+<BaseLayout layoutMode="campaign">
+  <CampaignMicroSite client:load />
 </BaseLayout>

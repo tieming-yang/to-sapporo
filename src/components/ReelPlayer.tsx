@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactElement } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
 import { Film, Pause, Play, Sparkles, Volume2, VolumeX } from 'lucide-react';
 import { STORYBOARD_CLIPS, type StoryboardClip } from '../data/campaignCopy';
 
@@ -6,7 +6,21 @@ const REEL_DURATION_SEC = 20;
 
 interface ReelPlayerProps {
   readonly initialClipId?: number;
+  readonly enableTilt?: boolean;
+  readonly size?: 'modal' | 'hero';
   readonly onSelectClipLandmark?: (clip: StoryboardClip) => void;
+}
+
+function usePrefersReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (notify) => {
+      const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
+      mql.addEventListener('change', notify);
+      return () => mql.removeEventListener('change', notify);
+    },
+    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    () => false,
+  );
 }
 
 function findInitialTime(initialClipId?: number): number {
@@ -32,17 +46,25 @@ function findClipAtTime(sec: number): StoryboardClip {
  */
 export function ReelPlayer({
   initialClipId,
+  enableTilt = false,
+  size = 'modal',
   onSelectClipLandmark,
 }: ReelPlayerProps): ReactElement {
+  const prefersReducedMotion = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [mp4Available, setMp4Available] = useState(false);
   const [forceStoryboard, setForceStoryboard] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
   const [currentSec, setCurrentSec] = useState(() => findInitialTime(initialClipId));
+  const [tilt, setTilt] = useState<{ rotateX: number; rotateY: number }>({
+    rotateX: 0,
+    rotateY: 0,
+  });
 
   const usingStoryboard = !mp4Available || forceStoryboard;
   const activeClip = findClipAtTime(currentSec);
+  const tiltEnabled = enableTilt && !prefersReducedMotion;
 
   useEffect(() => {
     if (!usingStoryboard || !isPlaying) {
@@ -90,9 +112,33 @@ export function ReelPlayer({
   const progressPct = Math.min(100, Math.max(0, (currentSec / REEL_DURATION_SEC) * 100));
   const eyeSnapped = currentSec >= 5.0;
 
+  const widthClass =
+    size === 'hero'
+      ? 'w-[280px] sm:w-[315px] lg:w-[330px]'
+      : 'w-[264px] sm:w-[292px]';
+
   return (
     <div className="flex flex-col items-center gap-3">
-      <div className="relative">
+      <div
+        className="tilt-perspective relative"
+        onPointerMove={(ev) => {
+          if (!tiltEnabled || ev.pointerType !== 'mouse') {
+            return;
+          }
+          const rect = ev.currentTarget.getBoundingClientRect();
+          const nx = (ev.clientX - rect.left) / Math.max(1, rect.width) - 0.5;
+          const ny = (ev.clientY - rect.top) / Math.max(1, rect.height) - 0.5;
+          setTilt({
+            rotateX: Number((-ny * 8).toFixed(2)),
+            rotateY: Number((nx * 8).toFixed(2)),
+          });
+        }}
+        onPointerLeave={() => {
+          if (tiltEnabled) {
+            setTilt({ rotateX: 0, rotateY: 0 });
+          }
+        }}
+      >
         {/* Warm Sapporo lantern ambient glow behind 9:16 phone frame */}
         <div
           aria-hidden="true"
@@ -104,13 +150,29 @@ export function ReelPlayer({
         />
 
         {/* 9:16 Smartphone Bezel */}
-        <div className="relative aspect-[9/16] w-[264px] overflow-hidden rounded-[26px] border-4 border-[#1E293B] bg-[#0B1324] shadow-[0_0_0_2px_#0F172A,0_16px_40px_rgba(0,0,0,0.6)] sm:w-[292px]">
+        <div
+          style={
+            tiltEnabled
+              ? {
+                  transform: `rotateX(${tilt.rotateX}deg) rotateY(${tilt.rotateY}deg)`,
+                  transition: 'transform 180ms ease-out',
+                }
+              : undefined
+          }
+          className={`relative aspect-[9/16] ${widthClass} overflow-hidden rounded-[26px] border-4 border-[#1E293B] bg-[#0B1324] shadow-[0_0_0_2px_#0F172A,0_16px_40px_rgba(0,0,0,0.5)]`}
+        >
           <video
             ref={videoRef}
             src="/video/from-everywhere-to-sapporo.mp4"
             playsInline
             loop
             muted={isMuted}
+            onLoadedMetadata={(ev) => {
+              const targetTime = findInitialTime(initialClipId);
+              if (targetTime > 0) {
+                ev.currentTarget.currentTime = targetTime;
+              }
+            }}
             onCanPlay={() => setMp4Available(true)}
             onError={() => setMp4Available(false)}
             onTimeUpdate={(ev) => {
