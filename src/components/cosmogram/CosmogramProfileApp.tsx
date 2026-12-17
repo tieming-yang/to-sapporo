@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useMemo,
   useRef,
   useState,
@@ -13,8 +12,6 @@ import type { CaptionLang } from '../../data/campaignCopy';
 import {
   COSMOGRAM_POSTS,
   COSMOGRAM_UI,
-  resolveCosmogramText,
-  type TranslationMode,
 } from '../../data/cosmogramData';
 import {
   DEFAULT_COSMOGRAM_STATE,
@@ -33,8 +30,6 @@ import { CosmogramTaggedMapTab } from './CosmogramTaggedMapTab';
 import { CosmogramTopBar } from './CosmogramTopBar';
 
 type ProfileTab = 'posts' | 'reels' | 'tagged';
-
-const DECODE_SWEEP_MS = 240;
 
 const emptySubscribe = (): (() => void) => () => {};
 
@@ -57,27 +52,14 @@ function useSearchString(): string {
   );
 }
 
-function usePrefersReducedMotion(): boolean {
-  return useSyncExternalStore(
-    (notify) => {
-      const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-      mql.addEventListener('change', notify);
-      return () => mql.removeEventListener('change', notify);
-    },
-    () => window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    () => false,
-  );
-}
-
 /**
  * Root interactive React island for Cosmogram (Cosmic Telegram) — @gx089.442b's
- * dark-mode Instagram personal profile in Sapporo with animated Keplerian script
- * decoding, Story Highlights, Pinned 20s Reel, 3x3 photo grid, and beacon map.
+ * dark-mode Instagram personal profile in Sapporo featuring Story Highlights,
+ * Pinned 20s Reel, 3x3 photo grid, and beacon map (defaulting to English).
  */
 export function CosmogramProfileApp(): ReactElement {
   const isHydrated = useIsHydrated();
   const searchString = useSearchString();
-  const prefersReducedMotion = usePrefersReducedMotion();
 
   const urlParams = useMemo(
     () => parseCampaignUrlParams(searchString),
@@ -102,79 +84,15 @@ export function CosmogramProfileApp(): ReactElement {
     useState<CosmogramPersistedState | null>(null);
   const persistedState = livePersistedState ?? loadedOutcome.state;
 
-  const [translationMode, setTranslationMode] = useState<TranslationMode>({
-    kind: 'alien',
-  });
-  const [decodeProgress, setDecodeProgress] = useState(1);
-  const [isDecoding, setIsDecoding] = useState(false);
-  const [individuallyTranslatedIds, setIndividuallyTranslatedIds] = useState<
-    readonly string[]
-  >([]);
-
+  const [lang, setLang] = useState<CaptionLang>('en');
   const [activeTab, setActiveTab] = useState<ProfileTab>('posts');
   const [selectedPinId, setSelectedPinId] =
     useState<BeaconPin['id']>('odori-tv-tower');
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [selectedStoryId, setSelectedStoryId] = useState<string | null>(null);
   const [reviewDismissed, setReviewDismissed] = useState(false);
-  const [manualReviewOpen, setManualReviewOpen] = useState(false);
 
-  const rafIdRef = useRef<number | null>(null);
   const tabsAnchorRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (rafIdRef.current !== null) {
-        window.cancelAnimationFrame(rafIdRef.current);
-      }
-    };
-  }, []);
-
-  const stopActiveSweep = useCallback((): void => {
-    if (rafIdRef.current !== null) {
-      window.cancelAnimationFrame(rafIdRef.current);
-      rafIdRef.current = null;
-    }
-  }, []);
-
-  const handleTranslateTo = useCallback(
-    (lang: CaptionLang): void => {
-      stopActiveSweep();
-      setTranslationMode({ kind: 'translated', lang });
-
-      if (prefersReducedMotion || typeof window === 'undefined') {
-        setDecodeProgress(1);
-        setIsDecoding(false);
-        return;
-      }
-
-      const startMs = performance.now();
-      setDecodeProgress(0);
-      setIsDecoding(true);
-
-      const step = (now: number): void => {
-        const progress = Math.min(1, (now - startMs) / DECODE_SWEEP_MS);
-        setDecodeProgress(progress);
-        if (progress < 1) {
-          rafIdRef.current = window.requestAnimationFrame(step);
-        } else {
-          rafIdRef.current = null;
-          setIsDecoding(false);
-        }
-      };
-
-      rafIdRef.current = window.requestAnimationFrame(step);
-    },
-    [prefersReducedMotion, stopActiveSweep],
-  );
-
-  const handleResetToAlien = useCallback((): void => {
-    stopActiveSweep();
-    setTranslationMode({ kind: 'alien' });
-    setIndividuallyTranslatedIds([]);
-    setDecodeProgress(1);
-    setIsDecoding(false);
-  }, [stopActiveSweep]);
 
   const handleToggleFollow = useCallback((): void => {
     if (!storageRepo) {
@@ -227,14 +145,6 @@ export function CosmogramProfileApp(): ReactElement {
     [storageRepo],
   );
 
-  const handleTogglePostTranslation = useCallback((postId: string): void => {
-    setIndividuallyTranslatedIds((prev) =>
-      prev.includes(postId)
-        ? prev.filter((id) => id !== postId)
-        : [...prev, postId],
-    );
-  }, []);
-
   const handleOpenBeaconTab = useCallback(
     (pinId?: BeaconPin['id']): void => {
       if (pinId) {
@@ -253,32 +163,20 @@ export function CosmogramProfileApp(): ReactElement {
   const selectedPost =
     selectedPostIndex >= 0 ? COSMOGRAM_POSTS[selectedPostIndex] : null;
   const pinnedReelPost = COSMOGRAM_POSTS[0];
-  const showReviewModal =
-    manualReviewOpen || (isHydrated && urlParams.reviewMode && !reviewDismissed);
-
-  const t = (copy: Parameters<typeof resolveCosmogramText>[0]): string =>
-    resolveCosmogramText(copy, translationMode, decodeProgress);
+  const showReviewModal = isHydrated && urlParams.reviewMode && !reviewDismissed;
 
   return (
     <div id="top" className="min-h-[100dvh] bg-black text-[#F5F5F5]">
-      <CosmogramTopBar
-        mode={translationMode}
-        isDecoding={isDecoding}
-        onTranslateTo={handleTranslateTo}
-        onResetToAlien={handleResetToAlien}
-      />
+      <CosmogramTopBar lang={lang} onSelectLang={setLang} />
 
-      <main className="mx-auto max-w-[935px] pb-16">
+      <main className="mx-auto max-w-[935px] pb-10">
         <CosmogramProfileHeader
           postCount={COSMOGRAM_POSTS.length}
           isFollowing={persistedState.isFollowing}
-          mode={translationMode}
-          decodeProgress={decodeProgress}
+          lang={lang}
           onToggleFollow={handleToggleFollow}
           onOpenBeaconTab={() => handleOpenBeaconTab()}
           onOpenStory={(storyId) => setSelectedStoryId(storyId)}
-          onTranslateTo={handleTranslateTo}
-          onResetToAlien={handleResetToAlien}
         />
 
         {/* Instagram Profile Section Tabs */}
@@ -301,7 +199,7 @@ export function CosmogramProfileApp(): ReactElement {
               }`}
             >
               <Grid3X3 className="h-3.5 w-3.5" />
-              <span>{t(COSMOGRAM_UI.tabsPosts)}</span>
+              <span>{COSMOGRAM_UI.tabsPosts[lang]}</span>
             </button>
 
             <button
@@ -316,7 +214,7 @@ export function CosmogramProfileApp(): ReactElement {
               }`}
             >
               <Clapperboard className="h-3.5 w-3.5" />
-              <span>{t(COSMOGRAM_UI.tabsReels)}</span>
+              <span>{COSMOGRAM_UI.tabsReels[lang]}</span>
             </button>
 
             <button
@@ -331,13 +229,13 @@ export function CosmogramProfileApp(): ReactElement {
               }`}
             >
               <Radio className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>{t(COSMOGRAM_UI.tabsTagged)}</span>
+              <span>{COSMOGRAM_UI.tabsTagged[lang]}</span>
             </button>
           </div>
         </div>
 
         {/* Active Tab Viewport */}
-        <div className="px-0.5 pt-1 sm:px-4">
+        <div className="px-0 pt-0 sm:px-4 sm:pt-1">
           {activeTab === 'posts' && (
             <CosmogramPostGrid
               posts={COSMOGRAM_POSTS}
@@ -350,12 +248,9 @@ export function CosmogramProfileApp(): ReactElement {
             <CosmogramReelsTab
               reelPost={pinnedReelPost}
               isLiked={persistedState.likedPostIds.includes(pinnedReelPost.id)}
-              mode={translationMode}
-              decodeProgress={decodeProgress}
+              lang={lang}
               onToggleLike={(postId) => handleToggleLike(postId)}
               onSelectPin={(pinId) => handleOpenBeaconTab(pinId)}
-              onTranslateTo={handleTranslateTo}
-              onResetToAlien={handleResetToAlien}
             />
           )}
 
@@ -363,42 +258,12 @@ export function CosmogramProfileApp(): ReactElement {
             <CosmogramTaggedMapTab
               posts={COSMOGRAM_POSTS}
               selectedPinId={selectedPinId}
-              mode={translationMode}
-              decodeProgress={decodeProgress}
+              lang={lang}
               onSelectPin={(pinId) => setSelectedPinId(pinId)}
               onOpenPost={(postId) => setSelectedPostId(postId)}
             />
           )}
         </div>
-
-        {/* Quiet Campaign & Comparison Footer */}
-        <footer className="mt-14 border-t border-[#262626] px-4 pt-6 text-center text-xs text-[#737373]">
-          <p className="font-mono-beacon text-[11px] uppercase tracking-wider text-[#A8A8A8]">
-            Cosmogram · Kepler-442b ↔ Sapporo · From everywhere, to Sapporo.
-          </p>
-          <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-            <span className="text-[#737373]">Compare editions:</span>
-            <a
-              href="/poster"
-              className="font-medium text-[#A8A8A8] underline decoration-[#363636] underline-offset-4 transition hover:text-white"
-            >
-              1970s Risograph Poster
-            </a>
-            <a
-              href="/pixel-game"
-              className="font-medium text-[#A8A8A8] underline decoration-[#363636] underline-offset-4 transition hover:text-white"
-            >
-              2.5D Isometric Pixel Game
-            </a>
-            <button
-              type="button"
-              onClick={() => setManualReviewOpen(true)}
-              className="font-medium text-[#737373] underline decoration-[#262626] underline-offset-4 transition hover:text-[#A8A8A8]"
-            >
-              Behind the Campaign
-            </button>
-          </div>
-        </footer>
       </main>
 
       {selectedPost && (
@@ -409,9 +274,7 @@ export function CosmogramProfileApp(): ReactElement {
           isLiked={persistedState.likedPostIds.includes(selectedPost.id)}
           isSaved={persistedState.savedPostIds.includes(selectedPost.id)}
           userComments={persistedState.userCommentsByPostId[selectedPost.id] ?? []}
-          globalMode={translationMode}
-          globalDecodeProgress={decodeProgress}
-          isPostTranslated={individuallyTranslatedIds.includes(selectedPost.id)}
+          lang={lang}
           onPrev={() => {
             if (selectedPostIndex > 0) {
               setSelectedPostId(COSMOGRAM_POSTS[selectedPostIndex - 1].id);
@@ -425,8 +288,6 @@ export function CosmogramProfileApp(): ReactElement {
           onClose={() => setSelectedPostId(null)}
           onToggleLike={handleToggleLike}
           onToggleSave={handleToggleSave}
-          onTogglePostTranslation={handleTogglePostTranslation}
-          onTranslateAll={handleTranslateTo}
           onJumpToBeaconPin={(pinId) => handleOpenBeaconTab(pinId)}
           onSubmitComment={handleSubmitComment}
         />
@@ -435,11 +296,8 @@ export function CosmogramProfileApp(): ReactElement {
       {selectedStoryId && (
         <CosmogramStoryModal
           activeStoryId={selectedStoryId}
-          mode={translationMode}
-          decodeProgress={decodeProgress}
+          lang={lang}
           onSelectStory={(storyId) => setSelectedStoryId(storyId)}
-          onTranslateTo={handleTranslateTo}
-          onResetToAlien={handleResetToAlien}
           onClose={() => setSelectedStoryId(null)}
         />
       )}
@@ -447,10 +305,7 @@ export function CosmogramProfileApp(): ReactElement {
       {showReviewModal && (
         <CampaignNotesModal
           urlParams={urlParams}
-          onClose={() => {
-            setReviewDismissed(true);
-            setManualReviewOpen(false);
-          }}
+          onClose={() => setReviewDismissed(true)}
         />
       )}
     </div>

@@ -1,54 +1,34 @@
-import { useEffect, useState, type ReactElement } from 'react';
-import { ChevronLeft, ChevronRight, Languages, X } from 'lucide-react';
+import { useEffect, type ReactElement } from 'react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_STORIES,
-  COSMOGRAM_UI,
-  resolveCosmogramText,
-  type TranslationMode,
 } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
 import { CosmicVerifiedBadge } from './CosmogramProfileHeader';
 
 interface CosmogramStoryModalProps {
   readonly activeStoryId: string;
-  readonly mode: TranslationMode;
-  readonly decodeProgress: number;
+  readonly lang: CaptionLang;
   readonly onSelectStory: (storyId: string) => void;
-  readonly onTranslateTo: (lang: CaptionLang) => void;
-  readonly onResetToAlien: () => void;
   readonly onClose: () => void;
 }
 
 /**
  * Fullscreen 9:16 Instagram Story viewer cycling across @gx089.442b's 5 highlights
- * with segmented top progress bars, tap/keyboard stepping, and inline translation.
+ * with segmented top progress bars and tap/keyboard stepping.
  */
 export function CosmogramStoryModal({
   activeStoryId,
-  mode,
-  decodeProgress,
+  lang,
   onSelectStory,
-  onTranslateTo,
-  onResetToAlien,
   onClose,
 }: CosmogramStoryModalProps): ReactElement {
-  const [localTranslate, setLocalTranslate] = useState(false);
-
   const activeIndex = Math.max(
     0,
     COSMOGRAM_STORIES.findIndex((s) => s.id === activeStoryId),
   );
   const story = COSMOGRAM_STORIES[activeIndex] ?? COSMOGRAM_STORIES[0];
-
-  const effectiveMode: TranslationMode =
-    mode.kind === 'translated'
-      ? mode
-      : localTranslate
-        ? { kind: 'translated', lang: 'en' }
-        : { kind: 'alien' };
-
-  const effectiveProgress = mode.kind === 'translated' ? decodeProgress : 1;
 
   useEffect(() => {
     const goPrev = (): void => {
@@ -169,35 +149,14 @@ export function CosmogramStoryModal({
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={() => {
-                if (mode.kind === 'alien') {
-                  setLocalTranslate((prev) => !prev);
-                } else {
-                  onResetToAlien();
-                  setLocalTranslate(false);
-                }
-              }}
-              className="inline-flex h-7 items-center gap-1 rounded-full bg-black/60 px-2.5 text-[11px] font-semibold text-white backdrop-blur transition hover:bg-black/85"
-            >
-              <Languages className="h-3 w-3 text-[#38BDF8]" />
-              <span>
-                {effectiveMode.kind === 'alien'
-                  ? 'Translate'
-                  : COSMOGRAM_UI.seeOriginal[effectiveMode.lang]}
-              </span>
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="Close story viewer"
-              className="flex h-7 w-7 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/85"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close story viewer"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/85"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {/* Tap Zones for Previous / Next Story */}
@@ -217,20 +176,11 @@ export function CosmogramStoryModal({
         {/* Bottom Caption Overlay */}
         <div className="absolute inset-x-4 bottom-5 z-20 space-y-2">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-black/65 px-2.5 py-0.5 text-[11px] font-bold text-[#38BDF8]">
-            {resolveCosmogramText(story.title, effectiveMode, effectiveProgress)}
+            {story.title[lang]}
           </div>
           <p className="text-sm leading-relaxed text-white drop-shadow">
-            {resolveCosmogramText(story.caption, effectiveMode, effectiveProgress)}
+            {story.caption[lang]}
           </p>
-          {effectiveMode.kind === 'alien' && (
-            <button
-              type="button"
-              onClick={() => onTranslateTo('en')}
-              className="text-xs font-semibold text-[#38BDF8] hover:underline"
-            >
-              Translate all stories & posts to English →
-            </button>
-          )}
         </div>
       </div>
 

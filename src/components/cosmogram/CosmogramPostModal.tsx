@@ -12,7 +12,6 @@ import {
   ChevronRight,
   Eye,
   Heart,
-  Languages,
   MapPin,
   MessageCircle,
   Pause,
@@ -25,10 +24,7 @@ import {
 import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_UI,
-  resolveCosmogramText,
-  resolveDynamicVisitorText,
   type CosmogramPost,
-  type TranslationMode,
 } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
 import type { BeaconPin } from '../../data/beaconPins';
@@ -43,16 +39,12 @@ interface CosmogramPostModalProps {
   readonly isLiked: boolean;
   readonly isSaved: boolean;
   readonly userComments: readonly VisitorComment[];
-  readonly globalMode: TranslationMode;
-  readonly globalDecodeProgress: number;
-  readonly isPostTranslated: boolean;
+  readonly lang: CaptionLang;
   readonly onPrev: () => void;
   readonly onNext: () => void;
   readonly onClose: () => void;
   readonly onToggleLike: (postId: string, forceLike?: boolean) => void;
   readonly onToggleSave: (postId: string) => void;
-  readonly onTogglePostTranslation: (postId: string) => void;
-  readonly onTranslateAll: (lang: CaptionLang) => void;
   readonly onJumpToBeaconPin: (pinId: BeaconPin['id']) => void;
   readonly onSubmitComment: (postId: string, input: CommentInput) => string | null;
 }
@@ -62,13 +54,9 @@ interface PostModalBodyProps {
   readonly isLiked: boolean;
   readonly isSaved: boolean;
   readonly userComments: readonly VisitorComment[];
-  readonly globalMode: TranslationMode;
-  readonly globalDecodeProgress: number;
-  readonly isPostTranslated: boolean;
+  readonly lang: CaptionLang;
   readonly onToggleLike: (postId: string, forceLike?: boolean) => void;
   readonly onToggleSave: (postId: string) => void;
-  readonly onTogglePostTranslation: (postId: string) => void;
-  readonly onTranslateAll: (lang: CaptionLang) => void;
   readonly onJumpToBeaconPin: (pinId: BeaconPin['id']) => void;
   readonly onSubmitComment: (postId: string, input: CommentInput) => string | null;
   readonly onClose: () => void;
@@ -79,13 +67,9 @@ function PostModalBody({
   isLiked,
   isSaved,
   userComments,
-  globalMode,
-  globalDecodeProgress,
-  isPostTranslated,
+  lang,
   onToggleLike,
   onToggleSave,
-  onTogglePostTranslation,
-  onTranslateAll,
   onJumpToBeaconPin,
   onSubmitComment,
   onClose,
@@ -115,17 +99,6 @@ function PostModalBody({
       }
     };
   }, []);
-
-  const effectiveMode: TranslationMode =
-    globalMode.kind === 'translated'
-      ? globalMode
-      : isPostTranslated
-        ? { kind: 'translated', lang: 'en' }
-        : { kind: 'alien' };
-  const effectiveProgress = globalMode.kind === 'translated' ? globalDecodeProgress : 1;
-
-  const t = (copy: Parameters<typeof resolveCosmogramText>[0]): string =>
-    resolveCosmogramText(copy, effectiveMode, effectiveProgress);
 
   const handleTogglePlay = (): void => {
     const video = videoRef.current;
@@ -230,7 +203,7 @@ function PostModalBody({
                   <Play className="ml-0.5 h-7 w-7 fill-current" />
                 </span>
                 <span className="rounded-full bg-black/75 px-3 py-1 font-mono-beacon text-[11px] font-semibold text-white backdrop-blur">
-                  {t(COSMOGRAM_UI.watchWithSoundHint)}
+                  {COSMOGRAM_UI.watchWithSoundHint[lang]}
                 </span>
               </button>
             )}
@@ -300,7 +273,7 @@ function PostModalBody({
                 <CosmicVerifiedBadge size="sm" />
                 {post.pinned && (
                   <span className="ml-1 rounded bg-[#38BDF8]/15 px-1.5 py-0.5 font-mono-beacon text-[9px] font-bold text-[#38BDF8]">
-                    {t(COSMOGRAM_UI.pinnedBadge)}
+                    {COSMOGRAM_UI.pinnedBadge[lang]}
                   </span>
                 )}
               </div>
@@ -311,10 +284,10 @@ function PostModalBody({
                   className="inline-flex max-w-full items-center gap-1 truncate text-[11px] text-[#38BDF8] hover:underline"
                 >
                   <MapPin className="h-3 w-3 shrink-0" />
-                  <span className="truncate">{t(post.location)}</span>
+                  <span className="truncate">{post.location[lang]}</span>
                 </button>
               ) : (
-                <p className="truncate text-[11px] text-[#A8A8A8]">{t(post.location)}</p>
+                <p className="truncate text-[11px] text-[#A8A8A8]">{post.location[lang]}</p>
               )}
             </div>
           </div>
@@ -362,32 +335,8 @@ function PostModalBody({
                 <span className="mr-1.5 font-semibold text-white">
                   @{COSMOGRAM_PROFILE.handle}
                 </span>
-                {t(post.caption)}
+                {post.caption[lang]}
               </p>
-
-              <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onTogglePostTranslation(post.id)}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A8A8] transition hover:text-white"
-                >
-                  <Languages className="h-3.5 w-3.5 text-[#38BDF8]" />
-                  <span>
-                    {effectiveMode.kind === 'alien'
-                      ? COSMOGRAM_UI.seeTranslation.en
-                      : COSMOGRAM_UI.seeOriginal[effectiveMode.lang]}
-                  </span>
-                </button>
-                {globalMode.kind === 'alien' && (
-                  <button
-                    type="button"
-                    onClick={() => onTranslateAll('en')}
-                    className="text-xs font-semibold text-[#38BDF8] hover:underline"
-                  >
-                    Translate all to English
-                  </button>
-                )}
-              </div>
             </div>
           </div>
 
@@ -402,7 +351,7 @@ function PostModalBody({
                     @{comment.authorHandle}
                     {comment.isVerified && <CosmicVerifiedBadge size="sm" />}
                   </span>
-                  <span>{t(comment.text)}</span>
+                  <span>{comment.text[lang]}</span>
                 </p>
                 <div className="flex items-center gap-2 font-mono-beacon text-[10px] text-[#737373]">
                   <span>{comment.timeAgo}</span>
@@ -415,23 +364,17 @@ function PostModalBody({
               </div>
             ))}
 
-            {/* Visitor Comments (Decoded/Encoded Synchronously with Active Mode) */}
+            {/* Visitor Comments */}
             {userComments.map((comment) => (
               <div key={comment.id} className="space-y-0.5 border-l-2 border-[#38BDF8]/60 pl-2.5">
                 <p className="text-[#F5F5F5]">
                   <span className="mr-1.5 font-semibold text-[#38BDF8]">
                     @{comment.authorHandle}
                   </span>
-                  <span>
-                    {resolveDynamicVisitorText(
-                      comment.text,
-                      effectiveMode,
-                      effectiveProgress,
-                    )}
-                  </span>
+                  <span>{comment.text}</span>
                 </p>
                 <span className="block font-mono-beacon text-[10px] text-[#737373]">
-                  Just now · Visitor transmission
+                  Just now · Visitor comment
                 </span>
               </div>
             ))}
@@ -496,7 +439,7 @@ function PostModalBody({
           </div>
 
           <p className="mt-2 text-xs font-semibold text-white">
-            {totalLikes} {t(COSMOGRAM_UI.likesSuffix)}
+            {totalLikes} {COSMOGRAM_UI.likesSuffix[lang]}
           </p>
 
           <form onSubmit={handleCommentSubmit} className="mt-2.5 space-y-1.5 border-t border-[#262626] pt-2.5">
@@ -521,7 +464,7 @@ function PostModalBody({
                     setCommentError(null);
                   }
                 }}
-                placeholder={t(COSMOGRAM_UI.commentPlaceholder)}
+                placeholder={COSMOGRAM_UI.commentPlaceholder[lang]}
                 aria-label="Add a comment"
                 className="min-w-0 flex-1 bg-transparent py-1 text-xs text-[#F5F5F5] placeholder:text-[#737373] focus:outline-none"
               />
@@ -530,7 +473,7 @@ function PostModalBody({
                 disabled={!commentText.trim()}
                 className="shrink-0 text-xs font-semibold text-[#0095F6] transition hover:text-white disabled:opacity-40"
               >
-                {t(COSMOGRAM_UI.postCommentBtn)}
+                {COSMOGRAM_UI.postCommentBtn[lang]}
               </button>
             </div>
             {commentError && (
@@ -556,16 +499,12 @@ export function CosmogramPostModal({
   isLiked,
   isSaved,
   userComments,
-  globalMode,
-  globalDecodeProgress,
-  isPostTranslated,
+  lang,
   onPrev,
   onNext,
   onClose,
   onToggleLike,
   onToggleSave,
-  onTogglePostTranslation,
-  onTranslateAll,
   onJumpToBeaconPin,
   onSubmitComment,
 }: CosmogramPostModalProps): ReactElement {
@@ -617,13 +556,9 @@ export function CosmogramPostModal({
         isLiked={isLiked}
         isSaved={isSaved}
         userComments={userComments}
-        globalMode={globalMode}
-        globalDecodeProgress={globalDecodeProgress}
-        isPostTranslated={isPostTranslated}
+        lang={lang}
         onToggleLike={onToggleLike}
         onToggleSave={onToggleSave}
-        onTogglePostTranslation={onTogglePostTranslation}
-        onTranslateAll={onTranslateAll}
         onJumpToBeaconPin={onJumpToBeaconPin}
         onSubmitComment={onSubmitComment}
         onClose={onClose}

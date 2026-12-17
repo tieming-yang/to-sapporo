@@ -1,12 +1,10 @@
 import { useMemo, useState, useSyncExternalStore, type ReactElement, type SyntheticEvent } from 'react';
 import { ExternalLink, MapPin, Radio, Sparkles } from 'lucide-react';
 import { BEACON_PINS, type BeaconPin } from '../../data/beaconPins';
+import type { CaptionLang } from '../../data/campaignCopy';
 import {
   COSMOGRAM_UI,
-  resolveCosmogramText,
-  resolveDynamicVisitorText,
   type CosmogramPost,
-  type TranslationMode,
 } from '../../data/cosmogramData';
 import {
   GUESTBOOK_QUICK_CHIPS,
@@ -39,8 +37,7 @@ const STAMP_OPTIONS: readonly { readonly kind: TrackKind; readonly label: string
 interface CosmogramTaggedMapTabProps {
   readonly posts: readonly CosmogramPost[];
   readonly selectedPinId: BeaconPin['id'];
-  readonly mode: TranslationMode;
-  readonly decodeProgress: number;
+  readonly lang: CaptionLang;
   readonly onSelectPin: (pinId: BeaconPin['id']) => void;
   readonly onOpenPost: (postId: string) => void;
 }
@@ -52,8 +49,7 @@ interface CosmogramTaggedMapTabProps {
 export function CosmogramTaggedMapTab({
   posts,
   selectedPinId,
-  mode,
-  decodeProgress,
+  lang,
   onSelectPin,
   onOpenPost,
 }: CosmogramTaggedMapTabProps): ReactElement {
@@ -100,13 +96,8 @@ export function CosmogramTaggedMapTab({
     setGuestbookVersion((prev) => prev + 1);
   };
 
-  const t = (copy: Parameters<typeof resolveCosmogramText>[0]): string =>
-    resolveCosmogramText(copy, mode, decodeProgress);
-  const d = (raw: string): string =>
-    resolveDynamicVisitorText(raw, mode, decodeProgress);
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-8 px-3 pt-2 sm:px-0">
       {/* Section A: Interactive Wrist-Beacon Sapporo Map */}
       <div className="overflow-hidden rounded-2xl border border-[#262626] bg-[#0E1015]">
         <div className="border-b border-[#262626] px-4 py-4 sm:px-6">
@@ -117,10 +108,10 @@ export function CosmogramTaggedMapTab({
                 <span>WRIST-BEACON TELEMETRY · 43.0618° N, 141.3545° E</span>
               </p>
               <h2 className="mt-1 text-lg font-bold text-white">
-                {t(COSMOGRAM_UI.taggedMapHeading)}
+                {COSMOGRAM_UI.taggedMapHeading[lang]}
               </h2>
               <p className="mt-0.5 text-xs text-[#A8A8A8]">
-                {t(COSMOGRAM_UI.taggedMapSubheading)}
+                {COSMOGRAM_UI.taggedMapSubheading[lang]}
               </p>
             </div>
           </div>
@@ -208,14 +199,14 @@ export function CosmogramTaggedMapTab({
                 <span className="text-[#A8A8A8]">{activePin.coordinates}</span>
               </div>
               <h3 className="text-base font-bold text-white">
-                {d(activePin.title)}
+                {activePin.title}
               </h3>
               <p className="text-xs leading-relaxed text-[#D4D4D4]">
-                &ldquo;{d(activePin.alienNote)}&rdquo;
+                &ldquo;{activePin.alienNote}&rdquo;
               </p>
               <p className="inline-flex items-center gap-1 text-[11px] font-medium text-[#A8A8A8]">
                 <MapPin className="h-3 w-3 text-[#38BDF8]" />
-                <span>{d(activePin.humanTip)}</span>
+                <span>{activePin.humanTip}</span>
               </p>
             </div>
 
@@ -225,7 +216,7 @@ export function CosmogramTaggedMapTab({
                 onClick={() => onOpenPost(linkedPost.id)}
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#38BDF8] px-4 py-2.5 text-xs font-bold text-black transition hover:bg-white"
               >
-                <span>{t(COSMOGRAM_UI.openLinkedPostBtn)}</span>
+                <span>{COSMOGRAM_UI.openLinkedPostBtn[lang]}</span>
                 <ExternalLink className="h-3.5 w-3.5" />
               </button>
             )}
@@ -242,10 +233,10 @@ export function CosmogramTaggedMapTab({
               <span>FROM EVERYWHERE, TO SAPPORO · LIVE LOG</span>
             </p>
             <h3 className="mt-1 text-lg font-bold text-white">
-              {d('Fellow Travellers Checked In')}
+              Fellow Travellers Checked In
             </h3>
             <p className="text-xs text-[#A8A8A8]">
-              {d('Drop your origin planet or city to reply to @gx089.442b’s beacon signal.')}
+              Drop your origin planet or city to reply to @gx089.442b’s beacon signal.
             </p>
           </div>
           <span className="font-mono-beacon text-xs font-semibold text-[#38BDF8]">
@@ -335,7 +326,7 @@ export function CosmogramTaggedMapTab({
                 <span>{entry.seeded ? 'VERIFIED' : 'NEW'}</span>
               </div>
               <p className="mt-1.5 text-sm font-bold text-white">
-                {d(`From ${entry.origin}, to Sapporo.`)}
+                {`From ${entry.origin}, to Sapporo.`}
               </p>
             </article>
           ))}

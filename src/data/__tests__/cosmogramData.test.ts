@@ -5,7 +5,6 @@ import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_STORIES,
   COSMOGRAM_UI,
-  resolveCosmogramText,
 } from '../cosmogramData';
 import type { CaptionLang } from '../campaignCopy';
 
@@ -23,7 +22,7 @@ describe('cosmogramData', () => {
     expect(orders).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9]);
   });
 
-  it('provides full 4-language translations and alien glyph rendering across profile, stories, and posts', () => {
+  it('provides full 4-language copy across profile, stories, and posts with English present', () => {
     expect(COSMOGRAM_LANG_OPTIONS.map((o) => o.lang)).toEqual(REQUIRED_LANGS);
 
     for (const lang of REQUIRED_LANGS) {
@@ -46,11 +45,6 @@ describe('cosmogramData', () => {
           expect(comment.text[lang].length).toBeGreaterThan(0);
         }
       }
-      const alienCaption = resolveCosmogramText(post.caption, { kind: 'alien' });
-      expect(alienCaption).not.toBe(post.caption.en);
-      expect(resolveCosmogramText(post.caption, { kind: 'translated', lang: 'en' })).toBe(
-        post.caption.en,
-      );
     }
   });
 

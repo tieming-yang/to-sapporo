@@ -1,29 +1,21 @@
 import { useEffect, useRef, useState, type ReactElement } from 'react';
-import { Check, Languages, Share2 } from 'lucide-react';
-import {
-  COSMOGRAM_LANG_OPTIONS,
-  COSMOGRAM_UI,
-  type TranslationMode,
-} from '../../data/cosmogramData';
+import { Check, Share2 } from 'lucide-react';
+import { COSMOGRAM_LANG_OPTIONS, COSMOGRAM_UI } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
 import { shareCampaignLink } from '../../lib/shareCampaign';
 
 interface CosmogramTopBarProps {
-  readonly mode: TranslationMode;
-  readonly isDecoding: boolean;
-  readonly onTranslateTo: (lang: CaptionLang) => void;
-  readonly onResetToAlien: () => void;
+  readonly lang: CaptionLang;
+  readonly onSelectLang: (lang: CaptionLang) => void;
 }
 
 /**
  * Sticky top Instagram-style navigation bar for Cosmogram (Cosmic Telegram),
- * featuring the prominent "Translate All" cosmic glyph decoder and native Share.
+ * featuring the EN | 日本語 | 繁中 | 简中 language switcher and native Share.
  */
 export function CosmogramTopBar({
-  mode,
-  isDecoding,
-  onTranslateTo,
-  onResetToAlien,
+  lang,
+  onSelectLang,
 }: CosmogramTopBarProps): ReactElement {
   const [shareState, setShareState] = useState<'idle' | 'copied'>('idle');
   const timerRef = useRef<number | null>(null);
@@ -90,57 +82,32 @@ export function CosmogramTopBar({
           </div>
         </a>
 
-        {/* Right Controls: Translate All / Language Bar + Native Share */}
+        {/* Right Controls: 4-Language Pill Bar + Native Share */}
         <div className="flex items-center gap-2">
-          {mode.kind === 'alien' ? (
-            <button
-              type="button"
-              onClick={() => onTranslateTo('en')}
-              disabled={isDecoding}
-              className="group relative inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#38BDF8] via-[#2563EB] to-[#DF4B38] p-[1px] text-xs font-bold text-white shadow-[0_0_18px_rgba(56,189,248,0.28)] transition hover:shadow-[0_0_24px_rgba(56,189,248,0.5)] active:scale-[0.98]"
-            >
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#090E1A] px-3 py-1.5 transition group-hover:bg-[#0F172A]">
-                <Languages className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>{COSMOGRAM_UI.translateAllCta}</span>
-                <span className="rounded bg-[#38BDF8]/15 px-1.5 py-0.5 font-mono-beacon text-[10px] text-[#38BDF8]">
-                  EN
-                </span>
-              </span>
-            </button>
-          ) : (
-            <div
-              className="flex items-center gap-0.5 rounded-full border border-[#262626] bg-[#121212] p-0.5"
-              role="group"
-              aria-label="Translation language selector"
-            >
-              {COSMOGRAM_LANG_OPTIONS.map((opt) => {
-                const active = mode.lang === opt.lang;
-                return (
-                  <button
-                    key={opt.lang}
-                    type="button"
-                    onClick={() => onTranslateTo(opt.lang)}
-                    aria-pressed={active}
-                    className={`rounded-full px-2 py-1 text-[11px] font-semibold transition sm:px-2.5 ${
-                      active
-                        ? 'bg-[#38BDF8] text-black'
-                        : 'text-[#A8A8A8] hover:text-white'
-                    }`}
-                  >
-                    {opt.shortLabel}
-                  </button>
-                );
-              })}
-              <button
-                type="button"
-                onClick={onResetToAlien}
-                title="Switch back to Kepler-442b Alien Script"
-                className="ml-0.5 rounded-full border border-white/10 bg-[#1B1F2A] px-2 py-1 font-mono-beacon text-[10px] font-semibold text-[#F59E0B] transition hover:border-[#F59E0B]/50 hover:text-white"
-              >
-                ⌖
-              </button>
-            </div>
-          )}
+          <div
+            className="flex items-center gap-0.5 rounded-full border border-[#262626] bg-[#121212] p-0.5"
+            role="group"
+            aria-label="Display language selector"
+          >
+            {COSMOGRAM_LANG_OPTIONS.map((opt) => {
+              const active = lang === opt.lang;
+              return (
+                <button
+                  key={opt.lang}
+                  type="button"
+                  onClick={() => onSelectLang(opt.lang)}
+                  aria-pressed={active}
+                  className={`rounded-full px-2 py-1 text-[11px] font-semibold transition sm:px-2.5 ${
+                    active
+                      ? 'bg-[#38BDF8] text-black'
+                      : 'text-[#A8A8A8] hover:text-white'
+                  }`}
+                >
+                  {opt.shortLabel}
+                </button>
+              );
+            })}
+          </div>
 
           <button
             type="button"

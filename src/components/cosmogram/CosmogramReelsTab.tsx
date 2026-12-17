@@ -3,7 +3,6 @@ import {
   Check,
   Copy,
   Heart,
-  Languages,
   MapPin,
   Pause,
   Pin,
@@ -15,10 +14,7 @@ import {
 import { BEACON_PINS, type BeaconPin } from '../../data/beaconPins';
 import {
   COSMOGRAM_UI,
-  resolveCosmogramText,
-  resolveDynamicVisitorText,
   type CosmogramPost,
-  type TranslationMode,
 } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
 import { shareCampaignLink } from '../../lib/shareCampaign';
@@ -26,12 +22,9 @@ import { shareCampaignLink } from '../../lib/shareCampaign';
 interface CosmogramReelsTabProps {
   readonly reelPost: CosmogramPost;
   readonly isLiked: boolean;
-  readonly mode: TranslationMode;
-  readonly decodeProgress: number;
+  readonly lang: CaptionLang;
   readonly onToggleLike: (postId: string) => void;
   readonly onSelectPin: (pinId: BeaconPin['id']) => void;
-  readonly onTranslateTo: (lang: CaptionLang) => void;
-  readonly onResetToAlien: () => void;
 }
 
 /**
@@ -41,12 +34,9 @@ interface CosmogramReelsTabProps {
 export function CosmogramReelsTab({
   reelPost,
   isLiked,
-  mode,
-  decodeProgress,
+  lang,
   onToggleLike,
   onSelectPin,
-  onTranslateTo,
-  onResetToAlien,
 }: CosmogramReelsTabProps): ReactElement {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -94,7 +84,7 @@ export function CosmogramReelsTab({
   };
 
   const handleCopyCaption = async (): Promise<void> => {
-    const text = resolveCosmogramText(reelPost.caption, mode, decodeProgress);
+    const text = reelPost.caption[lang];
     try {
       await navigator.clipboard.writeText(text);
       setCopied(true);
@@ -121,9 +111,6 @@ export function CosmogramReelsTab({
     }
   };
 
-  const t = (copy: Parameters<typeof resolveCosmogramText>[0]): string =>
-    resolveCosmogramText(copy, mode, decodeProgress);
-
   return (
     <div className="grid items-start gap-8 rounded-2xl border border-[#262626] bg-[#0B0C10] p-4 sm:p-6 md:grid-cols-[310px_1fr] lg:gap-10">
       {/* 9:16 Theater Reel Player (Paused + Unmuted by Default) */}
@@ -142,7 +129,7 @@ export function CosmogramReelsTab({
 
           <div className="pointer-events-none absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/75 px-2.5 py-1 font-mono-beacon text-[10px] font-bold text-[#38BDF8] backdrop-blur">
             <Pin className="h-3 w-3 rotate-45" />
-            <span>{t(COSMOGRAM_UI.pinnedBadge)}</span>
+            <span>{COSMOGRAM_UI.pinnedBadge[lang]}</span>
           </div>
 
           {!isPlaying && (
@@ -156,7 +143,7 @@ export function CosmogramReelsTab({
                 <Play className="ml-0.5 h-7 w-7 fill-current" />
               </span>
               <span className="rounded-full bg-black/80 px-3 py-1 font-mono-beacon text-[11px] font-semibold text-white">
-                {t(COSMOGRAM_UI.watchWithSoundHint)}
+                {COSMOGRAM_UI.watchWithSoundHint[lang]}
               </span>
             </button>
           )}
@@ -212,28 +199,13 @@ export function CosmogramReelsTab({
                 {reelPost.solTimestamp} · 9:16 REEL
               </p>
               <h2 className="mt-1 text-xl font-bold text-white">
-                {t(reelPost.location)}
+                {reelPost.location[lang]}
               </h2>
             </div>
-
-            <button
-              type="button"
-              onClick={() =>
-                mode.kind === 'alien' ? onTranslateTo('en') : onResetToAlien()
-              }
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#363636] bg-[#141720] px-3 py-1.5 text-xs font-semibold text-white transition hover:border-[#38BDF8]"
-            >
-              <Languages className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>
-                {mode.kind === 'alien'
-                  ? COSMOGRAM_UI.translateAllCta
-                  : COSMOGRAM_UI.seeOriginal[mode.lang]}
-              </span>
-            </button>
           </div>
 
           <p className="whitespace-pre-line text-sm leading-relaxed text-[#E5E5E5] sm:text-[15px]">
-            {t(reelPost.caption)}
+            {reelPost.caption[lang]}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -249,7 +221,7 @@ export function CosmogramReelsTab({
               <Heart className={`h-4 w-4 ${isLiked ? 'fill-[#FF3040]' : ''}`} />
               <span>
                 {(reelPost.baseLikes + (isLiked ? 1 : 0)).toLocaleString('en-US')}{' '}
-                {t(COSMOGRAM_UI.likesSuffix)}
+                {COSMOGRAM_UI.likesSuffix[lang]}
               </span>
             </button>
 
@@ -291,7 +263,7 @@ export function CosmogramReelsTab({
                     {pin.pinNumber} · {pin.coordinates}
                   </p>
                   <p className="mt-0.5 truncate text-xs font-semibold text-white">
-                    {resolveDynamicVisitorText(pin.title, mode, decodeProgress)}
+                    {pin.title}
                   </p>
                 </div>
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#A8A8A8]" />

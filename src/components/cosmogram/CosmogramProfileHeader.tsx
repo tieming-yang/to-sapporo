@@ -1,25 +1,19 @@
 import type { ReactElement } from 'react';
-import { Languages, MapPin, Radio, UserCheck, UserPlus } from 'lucide-react';
+import { MapPin, Radio, UserCheck, UserPlus } from 'lucide-react';
 import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_STORIES,
   COSMOGRAM_UI,
-  resolveCosmogramText,
-  resolveDynamicVisitorText,
-  type TranslationMode,
 } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
 
 interface CosmogramProfileHeaderProps {
   readonly postCount: number;
   readonly isFollowing: boolean;
-  readonly mode: TranslationMode;
-  readonly decodeProgress: number;
+  readonly lang: CaptionLang;
   readonly onToggleFollow: () => void;
   readonly onOpenBeaconTab: () => void;
   readonly onOpenStory: (storyId: string) => void;
-  readonly onTranslateTo: (lang: CaptionLang) => void;
-  readonly onResetToAlien: () => void;
 }
 
 function formatFollowerCount(baseFollowers: number, isFollowing: boolean): string {
@@ -55,23 +49,17 @@ export function CosmicVerifiedBadge({ size = 'md' }: { readonly size?: 'sm' | 'm
 
 /**
  * Instagram-faithful dark-mode profile header for @gx089.442b featuring
- * story-ring avatar, Follow/Beacon actions, live follower stats, translatable bio,
- * inline See translation toggle, and 5 circular Story Highlights.
+ * story-ring avatar, Follow/Beacon actions, live follower stats, multilingual bio,
+ * and 5 circular Story Highlights.
  */
 export function CosmogramProfileHeader({
   postCount,
   isFollowing,
-  mode,
-  decodeProgress,
+  lang,
   onToggleFollow,
   onOpenBeaconTab,
   onOpenStory,
-  onTranslateTo,
-  onResetToAlien,
 }: CosmogramProfileHeaderProps): ReactElement {
-  const t = (copy: Parameters<typeof resolveCosmogramText>[0]): string =>
-    resolveCosmogramText(copy, mode, decodeProgress);
-
   const followerDisplay = formatFollowerCount(
     COSMOGRAM_PROFILE.baseFollowers,
     isFollowing,
@@ -128,12 +116,12 @@ export function CosmogramProfileHeader({
                 {isFollowing ? (
                   <>
                     <UserCheck className="h-3.5 w-3.5" />
-                    <span>{t(COSMOGRAM_UI.followingBtn)}</span>
+                    <span>{COSMOGRAM_UI.followingBtn[lang]}</span>
                   </>
                 ) : (
                   <>
                     <UserPlus className="h-3.5 w-3.5" />
-                    <span>{t(COSMOGRAM_UI.followBtn)}</span>
+                    <span>{COSMOGRAM_UI.followBtn[lang]}</span>
                   </>
                 )}
               </button>
@@ -144,7 +132,7 @@ export function CosmogramProfileHeader({
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#262626] px-3.5 text-xs font-semibold text-[#F5F5F5] transition hover:bg-[#363636]"
               >
                 <Radio className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>{t(COSMOGRAM_UI.sendBeaconBtn)}</span>
+                <span>{COSMOGRAM_UI.sendBeaconBtn[lang]}</span>
               </button>
             </div>
           </div>
@@ -153,64 +141,43 @@ export function CosmogramProfileHeader({
           <ul className="mt-4 hidden items-center gap-8 text-sm sm:flex">
             <li>
               <span className="font-semibold text-white">{postCount}</span>{' '}
-              <span className="text-[#A8A8A8]">{t(COSMOGRAM_UI.postsStatLabel)}</span>
+              <span className="text-[#A8A8A8]">{COSMOGRAM_UI.postsStatLabel[lang]}</span>
             </li>
             <li>
               <span className="font-semibold text-white">{followerDisplay}</span>{' '}
-              <span className="text-[#A8A8A8]">{t(COSMOGRAM_UI.followersStatLabel)}</span>
+              <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followersStatLabel[lang]}</span>
             </li>
             <li title={COSMOGRAM_PROFILE.followingTarget}>
               <span className="font-semibold text-white">
                 {COSMOGRAM_PROFILE.followingCount}
               </span>{' '}
-              <span className="text-[#A8A8A8]">{t(COSMOGRAM_UI.followingStatLabel)}</span>
+              <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followingStatLabel[lang]}</span>
             </li>
           </ul>
 
           {/* Desktop Bio Copy */}
           <div className="mt-3.5 hidden sm:block">
             <p className="text-sm font-semibold text-white">
-              {t(COSMOGRAM_PROFILE.displayName)}
+              {COSMOGRAM_PROFILE.displayName[lang]}
             </p>
             <p className="text-xs font-medium text-[#A8A8A8]">
-              {t(COSMOGRAM_PROFILE.category)}
+              {COSMOGRAM_PROFILE.category[lang]}
             </p>
             <div className="mt-1.5 space-y-0.5 text-sm leading-snug text-[#F5F5F5]">
               {COSMOGRAM_PROFILE.bioLines.map((line, index) => (
                 <p key={line.en} className={index === 3 ? 'pt-0.5 font-semibold text-[#F5F5F5]' : ''}>
-                  {t(line)}
+                  {line[lang]}
                 </p>
               ))}
             </div>
-            <div className="mt-2 flex flex-wrap items-center gap-3">
+            <div className="mt-2">
               <button
                 type="button"
                 onClick={onOpenBeaconTab}
                 className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8] hover:underline"
               >
                 <MapPin className="h-3.5 w-3.5" />
-                <span>
-                  {resolveDynamicVisitorText(
-                    COSMOGRAM_PROFILE.coordinatesLabel,
-                    mode,
-                    decodeProgress,
-                  )}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  mode.kind === 'alien' ? onTranslateTo('en') : onResetToAlien()
-                }
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A8A8] transition hover:text-white"
-              >
-                <Languages className="h-3 w-3 text-[#38BDF8]" />
-                <span>
-                  {mode.kind === 'alien'
-                    ? 'See translation'
-                    : COSMOGRAM_UI.seeOriginal[mode.lang]}
-                </span>
+                <span>{COSMOGRAM_PROFILE.coordinatesLabel}</span>
               </button>
             </div>
           </div>
@@ -220,44 +187,24 @@ export function CosmogramProfileHeader({
       {/* Mobile Bio Copy */}
       <div className="mt-4 sm:hidden">
         <p className="text-sm font-semibold text-white">
-          {t(COSMOGRAM_PROFILE.displayName)}
+          {COSMOGRAM_PROFILE.displayName[lang]}
         </p>
-        <p className="text-xs text-[#A8A8A8]">{t(COSMOGRAM_PROFILE.category)}</p>
+        <p className="text-xs text-[#A8A8A8]">{COSMOGRAM_PROFILE.category[lang]}</p>
         <div className="mt-1.5 space-y-0.5 text-[13px] leading-snug text-[#F5F5F5]">
           {COSMOGRAM_PROFILE.bioLines.map((line, index) => (
             <p key={line.en} className={index === 3 ? 'pt-0.5 font-semibold' : ''}>
-              {t(line)}
+              {line[lang]}
             </p>
           ))}
         </div>
-        <div className="mt-2 flex flex-wrap items-center gap-3">
+        <div className="mt-2">
           <button
             type="button"
             onClick={onOpenBeaconTab}
             className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8]"
           >
             <MapPin className="h-3 w-3" />
-            <span>
-              {resolveDynamicVisitorText(
-                COSMOGRAM_PROFILE.coordinatesLabel,
-                mode,
-                decodeProgress,
-              )}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              mode.kind === 'alien' ? onTranslateTo('en') : onResetToAlien()
-            }
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#A8A8A8] hover:text-white"
-          >
-            <Languages className="h-3 w-3 text-[#38BDF8]" />
-            <span>
-              {mode.kind === 'alien'
-                ? 'See translation'
-                : COSMOGRAM_UI.seeOriginal[mode.lang]}
-            </span>
+            <span>{COSMOGRAM_PROFILE.coordinatesLabel}</span>
           </button>
         </div>
       </div>
@@ -279,7 +226,7 @@ export function CosmogramProfileHeader({
               />
             </span>
             <span className="max-w-[74px] truncate text-center text-[11px] font-medium text-[#F5F5F5]">
-              {t(story.title)}
+              {story.title[lang]}
             </span>
           </button>
         ))}
@@ -289,17 +236,17 @@ export function CosmogramProfileHeader({
       <div className="mt-4 grid grid-cols-3 border-t border-[#262626] py-3 text-center text-xs sm:hidden">
         <div>
           <span className="block font-semibold text-white">{postCount}</span>
-          <span className="text-[#A8A8A8]">{t(COSMOGRAM_UI.postsStatLabel)}</span>
+          <span className="text-[#A8A8A8]">{COSMOGRAM_UI.postsStatLabel[lang]}</span>
         </div>
         <div>
           <span className="block font-semibold text-white">{followerDisplay}</span>
-          <span className="text-[#A8A8A8]">{t(COSMOGRAM_UI.followersStatLabel)}</span>
+          <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followersStatLabel[lang]}</span>
         </div>
         <div>
           <span className="block font-semibold text-white">
             {COSMOGRAM_PROFILE.followingCount}
           </span>
-          <span className="text-[#A8A8A8]">{t(COSMOGRAM_UI.followingStatLabel)}</span>
+          <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followingStatLabel[lang]}</span>
         </div>
       </div>
     </section>

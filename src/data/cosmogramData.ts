@@ -1,25 +1,17 @@
-import { encodeToKeplerGlyphs, interpolateDecodeFrame } from '../lib/alienEncoder';
 import type { BeaconPin } from './beaconPins';
 import { STORY_CAPTIONS, type CaptionLang } from './campaignCopy';
-
-/** Active language decoding mode across Cosmogram. */
-export type TranslationMode =
-  | { readonly kind: 'alien' }
-  | { readonly kind: 'translated'; readonly lang: CaptionLang };
 
 /** 4-language localized copy map matching the campaign's languages. */
 export type LocalizedText = Readonly<Record<CaptionLang, string>>;
 
-/** Selectable translation bar option rendered once decoded or in picker. */
+/** Selectable language pill option rendered in the top bar. */
 export interface CosmogramLangOption {
   readonly lang: CaptionLang;
   readonly shortLabel: string;
 }
 
-/** UI chrome labels localized in 4 human languages and Keplerian glyphs. */
+/** UI chrome labels localized in 4 languages (defaulting to English). */
 export interface CosmogramUiCopy {
-  readonly translateAllCta: string;
-  readonly alienBadgeLabel: string;
   readonly subtitleBrand: string;
   readonly postsStatLabel: LocalizedText;
   readonly followersStatLabel: LocalizedText;
@@ -27,8 +19,6 @@ export interface CosmogramUiCopy {
   readonly followBtn: LocalizedText;
   readonly followingBtn: LocalizedText;
   readonly sendBeaconBtn: LocalizedText;
-  readonly seeTranslation: LocalizedText;
-  readonly seeOriginal: LocalizedText;
   readonly pinnedBadge: LocalizedText;
   readonly likesSuffix: LocalizedText;
   readonly commentPlaceholder: LocalizedText;
@@ -91,39 +81,13 @@ export interface CosmogramProfile {
   readonly bioLines: readonly LocalizedText[];
 }
 
-/** Language options shown in the header bar when translated. */
+/** Language options shown in the top bar (English active by default). */
 export const COSMOGRAM_LANG_OPTIONS: readonly CosmogramLangOption[] = [
   { lang: 'en', shortLabel: 'EN' },
   { lang: 'ja', shortLabel: '日本語' },
   { lang: 'zh-TW', shortLabel: '繁中' },
   { lang: 'zh-CN', shortLabel: '简中' },
 ];
-
-/** Pure text resolver supporting Alien Mode, instant translation, and decode sweep frames. */
-export function resolveCosmogramText(
-  copy: LocalizedText,
-  mode: TranslationMode,
-  decodeProgress = 1,
-): string {
-  const alienForm = encodeToKeplerGlyphs(copy.en);
-  if (mode.kind === 'alien') {
-    return alienForm;
-  }
-  return interpolateDecodeFrame(alienForm, copy[mode.lang], decodeProgress);
-}
-
-/** Formats dynamic bio/caption strings into Alien Mode or the target human text. */
-export function resolveDynamicVisitorText(
-  rawText: string,
-  mode: TranslationMode,
-  decodeProgress = 1,
-): string {
-  const alienForm = encodeToKeplerGlyphs(rawText);
-  if (mode.kind === 'alien') {
-    return alienForm;
-  }
-  return interpolateDecodeFrame(alienForm, rawText, decodeProgress);
-}
 
 function localized(en: string, ja: string, zhTw: string, zhCn: string): LocalizedText {
   return { en, ja, 'zh-TW': zhTw, 'zh-CN': zhCn };
@@ -139,10 +103,8 @@ function getReelFiveLineCaption(): LocalizedText {
   };
 }
 
-/** UI strings localized across Alien Script + EN / JA / ZH-TW / ZH-CN. */
+/** UI strings localized across EN / JA / ZH-TW / ZH-CN. */
 export const COSMOGRAM_UI: CosmogramUiCopy = {
-  translateAllCta: 'Translate All',
-  alienBadgeLabel: '⌖ Keplerian',
   subtitleBrand: 'COSMIC TELEGRAM',
   postsStatLabel: localized('posts', '投稿', '貼文', '帖子'),
   followersStatLabel: localized('followers', 'フォロワー', '粉絲', '粉丝'),
@@ -150,8 +112,6 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
   followBtn: localized('Follow', 'フォローする', '追蹤', '关注'),
   followingBtn: localized('Following', 'フォロー中', '追蹤中', '已关注'),
   sendBeaconBtn: localized('Beacon Map', 'ビーコン地図', '信標地圖', '信标地图'),
-  seeTranslation: localized('See translation', '翻訳を見る', '查看翻譯', '查看翻译'),
-  seeOriginal: localized('See original', '原文を表示', '查看原文', '查看原文'),
   pinnedBadge: localized('PINNED', '固定済み', '已置頂', '已置顶'),
   likesSuffix: localized('likes', '件の「いいね！」', '個讚', '次赞'),
   commentPlaceholder: localized(
