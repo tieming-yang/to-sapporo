@@ -8,11 +8,11 @@
   --accent-lantern: #DF4B38;
   --accent-amber: #F59E0B;
   --accent-beacon: #38BDF8;
-  --riso-paper: #F4F1EA;
+  --riso-paper: #F3EFE6;
   --riso-paper-card: #FAF8F3;
-  --riso-cobalt: #16325C;
+  --riso-cobalt: #183660;
   --riso-cobalt-soft: #4A6B94;
-  --riso-vermilion: #D8432E;
+  --riso-vermilion: #D85A44;
   --riso-teal: #246A87;
 }
 
@@ -95,7 +95,7 @@ body.layout-campaign::before {
 
 .riso-headline {
   color: var(--riso-cobalt);
-  text-shadow: 2.5px 2px 0 rgba(216, 67, 46, 0.78);
+  text-shadow: 2px 2px 0 #D85A44;
 }
 
 .riso-perforation-v {

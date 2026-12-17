@@ -111,15 +111,16 @@ export function createAmbientMarginTracks(
   const stamps: SnowFootprintStamp[] = [];
   let id = 1;
 
-  // Left margin curving downward (lugged boots & wooden geta)
-  const leftBaseX = Math.max(20, Math.min(74, width * 0.048));
+  // Outer left margin curving gently downward (lugged boots & wooden geta)
+  const leftBaseX = Math.max(18, Math.min(82, width * 0.042));
   for (let i = 0; i < 8; i += 1) {
     const t = i / 7;
+    const rawX = leftBaseX + Math.sin(t * 2.1) * 14 + t * 18;
     stamps.push({
       id,
-      x: leftBaseX + Math.sin(t * 2.1) * 18 + t * 20,
-      y: 78 + t * Math.min(540, height - 140),
-      angleRad: Math.PI / 2 - 0.18,
+      x: Math.min(width * 0.11, rawX),
+      y: 64 + t * Math.min(540, height - 120),
+      angleRad: Math.PI / 2 - 0.16,
       side: i % 2 === 0 ? -1 : 1,
       shape: i < 4 ? 'boot' : 'geta',
       ageMs: 0,
@@ -128,15 +129,16 @@ export function createAmbientMarginTracks(
     id += 1;
   }
 
-  // Right margin curving inward (Hokkaido fox paws & 3-toed alien tracks)
-  const rightBaseX = width - Math.max(20, Math.min(74, width * 0.048));
+  // Outer right margin curving gently downward (Hokkaido fox paws & 3-toed alien tracks)
+  const rightBaseX = width - Math.max(18, Math.min(82, width * 0.042));
   for (let i = 0; i < 8; i += 1) {
     const t = i / 7;
+    const rawX = rightBaseX - Math.sin(t * 2.3) * 14 - t * 18;
     stamps.push({
       id,
-      x: rightBaseX - Math.sin(t * 2.3) * 16 - t * 22,
-      y: 96 + t * Math.min(540, height - 150),
-      angleRad: Math.PI / 2 + 0.16,
+      x: Math.max(width * 0.89, rawX),
+      y: 78 + t * Math.min(540, height - 130),
+      angleRad: Math.PI / 2 + 0.14,
       side: i % 2 === 0 ? -1 : 1,
       shape: i < 4 ? 'fox' : 'alien',
       ageMs: 0,
@@ -187,39 +189,32 @@ function spawnWalker(
   const laneRoll = nextRandom(seed);
   seed = laneRoll.nextSeed;
 
-  // Choose left snow margin, right snow margin, or open lower/mid diagonal snow lane
+  // Choose strictly far-left (1.5%..11%) or far-right (89%..98.5%) outer margin lanes
   let startX: number;
   let startY: number;
   let baseHeading: number;
 
-  if (laneRoll.value < 0.36) {
-    const xR = randomInRange(width * 0.02, Math.max(60, width * 0.14), seed);
+  if (laneRoll.value < 0.5) {
+    const xR = randomInRange(width * 0.015, width * 0.105, seed);
     seed = xR.nextSeed;
-    const yR = randomInRange(height * 0.08, height * 0.65, seed);
+    const yR = randomInRange(height * 0.05, height * 0.72, seed);
     seed = yR.nextSeed;
     startX = xR.value;
     startY = yR.value;
-    baseHeading = Math.PI * 0.38;
-  } else if (laneRoll.value < 0.72) {
-    const xR = randomInRange(Math.min(width - 60, width * 0.86), width * 0.98, seed);
-    seed = xR.nextSeed;
-    const yR = randomInRange(height * 0.08, height * 0.65, seed);
-    seed = yR.nextSeed;
-    startX = xR.value;
-    startY = yR.value;
-    baseHeading = Math.PI * 0.62;
+    baseHeading = laneRoll.value < 0.25 ? Math.PI * 0.48 : -Math.PI * 0.48;
   } else {
-    const fromLeft = laneRoll.value < 0.86;
-    const yR = randomInRange(height * 0.16, height * 0.86, seed);
+    const xR = randomInRange(width * 0.895, width * 0.985, seed);
+    seed = xR.nextSeed;
+    const yR = randomInRange(height * 0.05, height * 0.72, seed);
     seed = yR.nextSeed;
-    startX = fromLeft ? width * 0.08 : width * 0.92;
+    startX = xR.value;
     startY = yR.value;
-    baseHeading = fromLeft ? 0.12 : Math.PI - 0.12;
+    baseHeading = laneRoll.value < 0.75 ? Math.PI * 0.52 : -Math.PI * 0.52;
   }
 
-  const headingJitter = randomInRange(-0.24, 0.24, seed);
+  const headingJitter = randomInRange(-0.14, 0.14, seed);
   seed = headingJitter.nextSeed;
-  const turnR = randomInRange(-0.075, 0.075, seed);
+  const turnR = randomInRange(-0.045, 0.045, seed);
   seed = turnR.nextSeed;
   const intervalR = randomInRange(550, 820, seed);
   seed = intervalR.nextSeed;
@@ -334,8 +329,11 @@ export function stepSnowCanvasState(
     const ny = walker.y + Math.sin(nextHeading) * walker.stridePx;
     const nextStepsRemaining = walker.stepsRemaining - 1;
 
-    const inBounds = nx >= -20 && nx <= width + 20 && ny >= -20 && ny <= height + 20;
-    if (!inBounds) {
+    const inVerticalBounds = ny >= -20 && ny <= height + 20;
+    const inMarginLane =
+      (nx >= width * 0.01 && nx <= width * 0.13) ||
+      (nx >= width * 0.87 && nx <= width * 0.99);
+    if (!inVerticalBounds || !inMarginLane) {
       continue;
     }
 
@@ -533,10 +531,12 @@ function drawShapePath(
 export function drawRisographFootprint(
   ctx: CanvasRenderingContext2D,
   stamp: SnowFootprintStamp,
+  opacityScale = 1,
 ): void {
-  const baseLife = stamp.permanent
+  const rawLife = stamp.permanent
     ? 0.62
     : Math.max(0, 1 - stamp.ageMs / STAMP_TTL_MS);
+  const baseLife = rawLife * opacityScale;
   if (baseLife <= 0.02) {
     return;
   }
@@ -585,8 +585,9 @@ export function renderSnowCanvasFrame(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, viewportWidth, viewportHeight);
 
+  const opacityScale = viewportWidth < 760 ? 0.22 : 1;
   for (const stamp of state.stamps) {
-    drawRisographFootprint(ctx, stamp);
+    drawRisographFootprint(ctx, stamp, opacityScale);
   }
 
   if (snowFxEnabled) {
