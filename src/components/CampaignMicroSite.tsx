@@ -36,7 +36,7 @@ function useSearchString(): string {
 /**
  * Root interactive island for the "From everywhere, to Sapporo." 1970s
  * Risograph poster micro-site featuring autonomous outer-margin footprints,
- * trim-marked 9:16 film plate, 4-row perforated ticket, and peeking pocket map.
+ * looping 9:16 film reel with native share, 4-row ticket, and pocket map.
  */
 export function CampaignMicroSite(): ReactElement {
   const isHydrated = useIsHydrated();
@@ -46,32 +46,14 @@ export function CampaignMicroSite(): ReactElement {
     [searchString],
   );
 
-  const [seekState, setSeekState] = useState<{
-    clipId?: number;
-    revision: number;
-    active: boolean;
-  }>({ revision: 0, active: false });
+  const [reelPlaying, setReelPlaying] = useState(true);
+  const [reelMuted, setReelMuted] = useState(true);
   const [synopsisOpen, setSynopsisOpen] = useState(false);
   const [reviewDismissed, setReviewDismissed] = useState(false);
 
-  const handleActivatePlay = useCallback((): void => {
-    setSeekState((prev) => ({ ...prev, active: true }));
-  }, []);
-
-  const handleReturnToPoster = useCallback((): void => {
-    setSeekState((prev) => ({ ...prev, active: false }));
-  }, []);
-
-  const handleJumpToClip = useCallback((clipId: number): void => {
-    setSeekState((prev) => ({
-      clipId,
-      revision: prev.revision + 1,
-      active: true,
-    }));
-    const heroEl = document.getElementById('hero-reel');
-    if (heroEl) {
-      heroEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const handleWatchFilm = useCallback((): void => {
+    setReelPlaying(true);
+    setReelMuted(false);
   }, []);
 
   const showReviewModal =
@@ -83,21 +65,21 @@ export function CampaignMicroSite(): ReactElement {
 
       <main className="relative z-10">
         <HeroReelSection
-          seekClipId={seekState.clipId}
-          seekRevision={seekState.revision}
-          isReelActive={seekState.active}
-          onActivatePlay={handleActivatePlay}
-          onReturnToPoster={handleReturnToPoster}
+          isPlaying={reelPlaying}
+          isMuted={reelMuted}
+          onTogglePlay={() => setReelPlaying((prev) => !prev)}
+          onToggleMute={() => setReelMuted((prev) => !prev)}
+          onWatchFilm={handleWatchFilm}
           onOpenSynopsis={() => setSynopsisOpen(true)}
         />
 
-        <BeaconMapSection onJumpToClip={handleJumpToClip} />
+        <BeaconMapSection />
       </main>
 
       {synopsisOpen && (
         <SynopsisModal
           onClose={() => setSynopsisOpen(false)}
-          onWatchFilm={handleActivatePlay}
+          onWatchFilm={handleWatchFilm}
         />
       )}
 

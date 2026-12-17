@@ -2,25 +2,25 @@ import type { ReactElement } from 'react';
 import { ReelPlayer } from './ReelPlayer';
 
 interface HeroReelSectionProps {
-  readonly seekClipId?: number;
-  readonly seekRevision: number;
-  readonly isReelActive: boolean;
-  readonly onActivatePlay: () => void;
-  readonly onReturnToPoster: () => void;
+  readonly isPlaying: boolean;
+  readonly isMuted: boolean;
+  readonly onTogglePlay: () => void;
+  readonly onToggleMute: () => void;
+  readonly onWatchFilm: () => void;
   readonly onOpenSynopsis: () => void;
 }
 
 /**
  * Section 1: Exact 1:1 1970s Risograph Sapporo poster hero featuring the
- * 9:16 trim-marked projection plate, fixed 3-line display headline lockup,
- * Japanese subtitle, and 4-row perforated railway ticket table.
+ * looping 9:16 trim-marked film reel with native share, fixed 3-line display
+ * headline lockup, Japanese subtitle, and 4-row perforated railway ticket table.
  */
 export function HeroReelSection({
-  seekClipId,
-  seekRevision,
-  isReelActive,
-  onActivatePlay,
-  onReturnToPoster,
+  isPlaying,
+  isMuted,
+  onTogglePlay,
+  onToggleMute,
+  onWatchFilm,
   onOpenSynopsis,
 }: HeroReelSectionProps): ReactElement {
   return (
@@ -29,16 +29,15 @@ export function HeroReelSection({
       className="relative z-10 mx-auto max-w-[960px] px-4 pb-8 pt-6 sm:px-8 sm:pt-10 lg:pt-12"
     >
       <div className="grid items-center justify-center gap-10 md:grid-cols-[auto_1fr] md:gap-12 lg:gap-16">
-        {/* Left Column: 9:16 Risograph Poster & Reel Plate */}
+        {/* Left Column: Looping 9:16 Reel with Native Share */}
         <div className="flex justify-center">
           <ReelPlayer
-            key={`${seekRevision}-${seekClipId ?? 0}`}
-            initialClipId={seekClipId}
             variant="risograph"
             size="hero"
-            autoPlayActive={isReelActive}
-            onActivatePlay={onActivatePlay}
-            onReturnToPoster={onReturnToPoster}
+            externalPlaying={isPlaying}
+            externalMuted={isMuted}
+            onToggleExternalPlay={onTogglePlay}
+            onToggleExternalMute={onToggleMute}
           />
         </div>
 
@@ -79,7 +78,7 @@ export function HeroReelSection({
             {/* Row 2: 02 / WATCH FILM */}
             <button
               type="button"
-              onClick={onActivatePlay}
+              onClick={onWatchFilm}
               className="group grid min-h-[54px] w-full grid-cols-[68px_1fr_76px] text-left transition hover:bg-[#D85A44] hover:text-[#FAF8F3] sm:min-h-[58px] sm:grid-cols-[88px_1fr_98px]"
             >
               <span aria-hidden="true" className="p-2" />

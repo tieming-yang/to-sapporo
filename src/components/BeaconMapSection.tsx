@@ -1,19 +1,13 @@
 import { useState, type ReactElement } from 'react';
-import { MapPin, Play } from 'lucide-react';
+import { MapPin } from 'lucide-react';
 import { BEACON_PINS, type BeaconPin } from '../data/beaconPins';
-
-interface BeaconMapSectionProps {
-  readonly onJumpToClip: (clipId: number) => void;
-}
 
 /**
  * Section 2: Peeking illustrated 1970s Japanese risograph Hokkaido & Sapporo
  * pocket map framed on cream-white mat stock with interactive 01-05 coordinate
  * pins and a compact field-note bar inside the sheet border.
  */
-export function BeaconMapSection({
-  onJumpToClip,
-}: BeaconMapSectionProps): ReactElement {
+export function BeaconMapSection(): ReactElement {
   const [activePinId, setActivePinId] = useState<BeaconPin['id']>('susukino');
 
   const activePin =
@@ -149,15 +143,6 @@ export function BeaconMapSection({
                   );
                 })}
               </div>
-
-              <button
-                type="button"
-                onClick={() => onJumpToClip(activePin.clipId)}
-                className="inline-flex items-center justify-center gap-1.5 border-[1.5px] border-[#183660] bg-[#183660] px-3.5 py-2 font-mono-beacon text-[11px] font-bold uppercase tracking-wider text-[#FAF8F3] transition hover:bg-[#D85A44]"
-              >
-                <Play className="h-3 w-3" />
-                Watch Clip ({activePin.clipRange}) →
-              </button>
             </div>
           </div>
         </div>

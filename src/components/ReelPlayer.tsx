@@ -1,6 +1,16 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactElement } from 'react';
-import { Film, Pause, Play, Sparkles, Volume2, VolumeX, X } from 'lucide-react';
+import {
+  Check,
+  Film,
+  Pause,
+  Play,
+  Share2,
+  Sparkles,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
 import { STORYBOARD_CLIPS, type StoryboardClip } from '../data/campaignCopy';
+import { shareCampaignLink } from '../lib/shareCampaign';
 
 const REEL_DURATION_SEC = 20;
 
@@ -9,9 +19,10 @@ interface ReelPlayerProps {
   readonly enableTilt?: boolean;
   readonly size?: 'modal' | 'hero';
   readonly variant?: 'modal' | 'risograph';
-  readonly autoPlayActive?: boolean;
-  readonly onActivatePlay?: () => void;
-  readonly onReturnToPoster?: () => void;
+  readonly externalPlaying?: boolean;
+  readonly externalMuted?: boolean;
+  readonly onToggleExternalPlay?: () => void;
+  readonly onToggleExternalMute?: () => void;
   readonly onSelectClipLandmark?: (clip: StoryboardClip) => void;
 }
 
@@ -45,28 +56,30 @@ function findClipAtTime(sec: number): StoryboardClip {
 }
 
 /**
- * Interactive 9:16 vertical Reel player supporting `/video/from-everywhere-to-sapporo.mp4`
- * with an automatic 8-clip animated storyboard fallback. In `risograph` variant,
- * displays the bespoke full-bleed 9:16 poster illustration at rest surrounded
- * by Japanese printer trim marks and registration crosshairs.
+ * Interactive 9:16 vertical Reel player supporting seamless looping playback
+ * of `/video/from-everywhere-to-sapporo.mp4`. In `risograph` variant, mounts
+ * inside Japanese printer trim marks with Play/Pause, Mute, and native OS Share;
+ * in `modal` variant (`/pixel-game`), keeps the 8-clip storyboard toggle.
  */
 export function ReelPlayer({
   initialClipId,
   enableTilt = false,
   size = 'modal',
   variant = 'modal',
-  autoPlayActive = false,
-  onActivatePlay,
-  onReturnToPoster,
+  externalPlaying,
+  externalMuted,
+  onToggleExternalPlay,
+  onToggleExternalMute,
   onSelectClipLandmark,
 }: ReelPlayerProps): ReactElement {
   const prefersReducedMotion = usePrefersReducedMotion();
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [mp4Available, setMp4Available] = useState(false);
+  const [videoError, setVideoError] = useState(false);
   const [forceStoryboard, setForceStoryboard] = useState(false);
-  const [localActivated, setLocalActivated] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [shareFeedback, setShareFeedback] = useState<'idle' | 'copied'>('idle');
   const [currentSec, setCurrentSec] = useState(() => findInitialTime(initialClipId));
   const [tilt, setTilt] = useState<{ rotateX: number; rotateY: number }>({
     rotateX: 0,
@@ -74,13 +87,16 @@ export function ReelPlayer({
   });
 
   const isRiso = variant === 'risograph';
-  const playbackActive = !isRiso || autoPlayActive || localActivated;
-  const usingStoryboard = !mp4Available || forceStoryboard;
+  const effectivePlaying =
+    externalPlaying !== undefined ? externalPlaying : isPlaying;
+  const effectiveMuted =
+    externalMuted !== undefined ? externalMuted : isMuted;
+  const usingStoryboard = !isRiso && (!mp4Available || forceStoryboard);
   const activeClip = findClipAtTime(currentSec);
   const tiltEnabled = enableTilt && !prefersReducedMotion && !isRiso;
 
   useEffect(() => {
-    if (!playbackActive || !usingStoryboard || !isPlaying) {
+    if (!usingStoryboard || !effectivePlaying) {
       return;
     }
     let lastTime = performance.now();
@@ -97,22 +113,24 @@ export function ReelPlayer({
     return () => {
       window.cancelAnimationFrame(frameId);
     };
-  }, [playbackActive, usingStoryboard, isPlaying]);
+  }, [usingStoryboard, effectivePlaying]);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || usingStoryboard || !playbackActive) {
+    if (!video || usingStoryboard || videoError) {
       return;
     }
-    video.muted = isMuted;
-    if (isPlaying) {
+    video.muted = effectiveMuted;
+    if (effectivePlaying) {
       void video.play().catch(() => {
-        setIsPlaying(false);
+        if (externalPlaying === undefined) {
+          setIsPlaying(false);
+        }
       });
     } else {
       video.pause();
     }
-  }, [playbackActive, usingStoryboard, isPlaying, isMuted]);
+  }, [usingStoryboard, videoError, effectivePlaying, effectiveMuted, externalPlaying]);
 
   const seekToSec = (targetSec: number): void => {
     const clamped = Math.max(0, Math.min(REEL_DURATION_SEC - 0.05, targetSec));
@@ -122,15 +140,28 @@ export function ReelPlayer({
     }
   };
 
-  const handleActivatePlayback = (): void => {
-    setLocalActivated(true);
-    setIsPlaying(true);
-    onActivatePlay?.();
+  const handleTogglePlay = (): void => {
+    if (onToggleExternalPlay) {
+      onToggleExternalPlay();
+      return;
+    }
+    setIsPlaying((prev) => !prev);
   };
 
-  const handleResetPoster = (): void => {
-    setLocalActivated(false);
-    onReturnToPoster?.();
+  const handleToggleMute = (): void => {
+    if (onToggleExternalMute) {
+      onToggleExternalMute();
+      return;
+    }
+    setIsMuted((prev) => !prev);
+  };
+
+  const handleShare = async (): Promise<void> => {
+    const outcome = await shareCampaignLink();
+    if (outcome.status === 'copied') {
+      setShareFeedback('copied');
+      window.setTimeout(() => setShareFeedback('idle'), 1800);
+    }
   };
 
   const progressPct = Math.min(100, Math.max(0, (currentSec / REEL_DURATION_SEC) * 100));
@@ -140,379 +171,6 @@ export function ReelPlayer({
     size === 'hero'
       ? 'w-[252px] sm:w-[276px] lg:w-[292px]'
       : 'w-[264px] sm:w-[292px]';
-
-  const frameContent = (
-    <>
-      <video
-        ref={videoRef}
-        src="/video/from-everywhere-to-sapporo.mp4"
-        playsInline
-        loop
-        muted={isMuted}
-        onLoadedMetadata={(ev) => {
-          const targetTime = findInitialTime(initialClipId);
-          if (targetTime > 0) {
-            ev.currentTarget.currentTime = targetTime;
-          }
-        }}
-        onCanPlay={() => setMp4Available(true)}
-        onError={() => setMp4Available(false)}
-        onTimeUpdate={(ev) => {
-          if (!usingStoryboard && playbackActive) {
-            setCurrentSec(ev.currentTarget.currentTime % REEL_DURATION_SEC);
-          }
-        }}
-        className={
-          !playbackActive || usingStoryboard
-            ? 'hidden'
-            : 'h-full w-full object-cover'
-        }
-      />
-
-      {/* Resting 9:16 Risograph Video Placeholder (ready for exported MP4 drop-in) */}
-      {isRiso && !playbackActive && (
-        <button
-          type="button"
-          onClick={handleActivatePlayback}
-          aria-label="Preview 20-second Sapporo winter video placeholder"
-          className="group relative flex h-full w-full cursor-pointer flex-col items-center justify-center overflow-hidden bg-[#EDE8DD] p-4 text-center focus:outline-none"
-        >
-          {/* Architectural diagonal placeholder crosshairs */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 100 178"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full text-[#183660]/20"
-          >
-            <line x1="0" y1="0" x2="100" y2="178" stroke="currentColor" strokeWidth="0.6" />
-            <line x1="100" y1="0" x2="0" y2="178" stroke="currentColor" strokeWidth="0.6" />
-          </svg>
-
-          <div className="relative z-10 border-[1.5px] border-[#183660] bg-[#FAF8F3] px-4 py-4">
-            <span className="mx-auto mb-2.5 flex h-9 w-9 items-center justify-center border border-[#183660] bg-[#F3EFE6] text-[#D85A44] transition group-hover:bg-[#D85A44] group-hover:text-[#FAF8F3]">
-              <Play className="ml-0.5 h-4 w-4" />
-            </span>
-            <p className="font-mono-beacon text-[11px] font-extrabold tracking-widest text-[#183660]">
-              9:16 VIDEO PLACEHOLDER
-            </p>
-            <p className="mt-1 font-mono-beacon text-[10px] font-bold text-[#D85A44]">
-              20S REEL · 0:00–0:20
-            </p>
-            <p className="mt-2 font-mono-beacon text-[8.5px] text-[#4A6B94]">
-              /video/from-everywhere-to-sapporo.mp4
-            </p>
-          </div>
-        </button>
-      )}
-
-      {/* Active Placeholder Timecode / Storyboard Mode */}
-      {playbackActive && usingStoryboard && isRiso && (
-        <div className="relative flex h-full w-full flex-col justify-between bg-[#EDE8DD] p-4 pb-14 text-[#183660]">
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 100 178"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full text-[#183660]/15"
-          >
-            <line x1="0" y1="0" x2="100" y2="178" stroke="currentColor" strokeWidth="0.6" />
-            <line x1="100" y1="0" x2="0" y2="178" stroke="currentColor" strokeWidth="0.6" />
-          </svg>
-
-          <div className="relative z-10 flex items-center justify-between border-b border-[#183660]/30 pb-2 font-mono-beacon text-[10px] font-bold">
-            <span>CLIP 0{activeClip.id}/08</span>
-            <span className="text-[#D85A44]">{activeClip.timestampLabel}</span>
-          </div>
-
-          <div className="relative z-10 my-auto border-[1.5px] border-[#183660] bg-[#FAF8F3] p-4 text-center">
-            <p className="font-mono-beacon text-[9px] font-bold uppercase tracking-widest text-[#D85A44]">
-              VIDEO PLACEHOLDER · PREVIEW BEAT
-            </p>
-            <h4 className="mt-2 text-sm font-extrabold uppercase tracking-tight text-[#183660]">
-              {activeClip.title}
-            </h4>
-            <p className="mt-1.5 text-xs leading-relaxed text-[#4A6B94]">
-              {activeClip.sceneDesc}
-            </p>
-          </div>
-
-          <div className="relative z-10 border border-[#183660]/35 bg-[#FAF8F3] px-2.5 py-1.5 font-mono-beacon text-[9px] text-[#183660]">
-            Drop MP4 into /public/video/ to play final cut
-          </div>
-        </div>
-      )}
-
-      {/* Modal 8-Clip Storyboard Mode (/pixel-game) */}
-      {playbackActive && usingStoryboard && !isRiso && (
-        <div
-          className={
-            isRiso
-              ? 'relative flex h-full w-full flex-col justify-between bg-[#183660] p-3.5 text-[#F3EFE6]'
-              : 'relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#091122] via-[#13213B] to-[#0F172A] p-3.5 text-[#EEF3F9]'
-          }
-        >
-          <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-2">
-            <span
-              className={
-                isRiso
-                  ? 'font-mono-beacon text-[10px] font-bold tracking-wider text-[#F3EFE6]'
-                  : 'rounded bg-[#0F172A]/85 px-2 py-0.5 font-mono-beacon text-[10px] font-semibold text-[#38BDF8] ring-1 ring-[#38BDF8]/40'
-              }
-            >
-              CLIP 0{activeClip.id}/08 · {activeClip.timestampLabel}
-            </span>
-            <span
-              className={
-                isRiso
-                  ? 'border border-[#D85A44] bg-[#D85A44] px-1.5 py-0.5 font-mono-beacon text-[9px] font-bold text-[#FAF8F3]'
-                  : 'rounded bg-[#DF4B38]/20 px-1.5 py-0.5 font-mono-beacon text-[9px] text-[#FCA5A5]'
-              }
-            >
-              {activeClip.productionMode === 'AI Keyframe / CGI Alien' ? 'CGI / AI' : '9:16 PLATE'}
-            </span>
-          </div>
-
-          <div
-            className={
-              isRiso
-                ? 'relative my-2.5 flex flex-1 flex-col items-center justify-center overflow-hidden border-[1.5px] border-[#F3EFE6]/40 bg-[#FAF8F3] p-3.5 text-center text-[#183660]'
-                : 'relative my-2 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-[#0B1324]/80 p-3 text-center'
-            }
-          >
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-35"
-              style={{
-                backgroundImage: isRiso
-                  ? 'radial-gradient(#183660 1px, transparent 1px), radial-gradient(#D85A44 1px, transparent 1px)'
-                  : 'radial-gradient(#EEF3F9 1px, transparent 1px), radial-gradient(#38BDF8 1px, transparent 1px)',
-                backgroundSize: '26px 26px',
-                backgroundPosition: '0 0, 13px 13px',
-              }}
-            />
-
-            <div className="relative z-10 mb-3 flex flex-col items-center">
-              <div
-                className={
-                  isRiso
-                    ? 'h-2 w-1 bg-[#D85A44]'
-                    : 'h-2 w-1 rounded-t bg-[#38BDF8]'
-                }
-              />
-              <div
-                className={
-                  isRiso
-                    ? 'flex h-16 w-16 flex-col items-center justify-center gap-1.5 border-2 border-[#183660] bg-[#D8E5E0] shadow-[3px_3px_0_#D85A44]'
-                    : 'flex h-16 w-16 flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-[#0F172A] bg-[#A7F3D0] shadow-[0_4px_0_#065F46]'
-                }
-              >
-                {eyeSnapped && (
-                  <div
-                    className={`flex h-4 w-9 items-center justify-center border-2 ${
-                      isRiso ? 'border-[#183660]' : 'rounded-sm border-[#0F172A]'
-                    } bg-white transition-all duration-200 ${
-                      activeClip.hasEyeSnap
-                        ? isRiso
-                          ? 'scale-110 outline outline-2 outline-[#D85A44]'
-                          : 'scale-110 ring-2 ring-[#DF4B38]'
-                        : ''
-                    }`}
-                  >
-                    <div
-                      className={`h-2 w-2 ${isRiso ? 'bg-[#183660]' : 'bg-[#0F172A]'}`}
-                    />
-                  </div>
-                )}
-                <div
-                  className={`flex h-4 w-9 items-center justify-center border-2 ${
-                    isRiso ? 'border-[#183660]' : 'rounded-sm border-[#0F172A]'
-                  } bg-white`}
-                >
-                  <div
-                    className={`h-2 w-2 ${isRiso ? 'bg-[#183660]' : 'bg-[#0F172A]'}`}
-                  />
-                </div>
-              </div>
-              <div
-                className={
-                  isRiso
-                    ? 'mt-1 h-2.5 w-12 border border-[#183660] bg-[#D85A44]'
-                    : 'mt-0.5 h-3 w-12 rounded-sm border border-[#0F172A] bg-[#DF4B38]'
-                }
-              />
-              {activeClip.hasEyeSnap && (
-                <span
-                  className={
-                    isRiso
-                      ? 'mt-2 border border-[#183660] bg-[#D85A44] px-2 py-0.5 font-mono-beacon text-[9px] font-bold text-[#FAF8F3]'
-                      : 'mt-1.5 rounded bg-[#DF4B38] px-2 py-0.5 font-pixel text-[9px] text-white'
-                  }
-                >
-                  0:05 · 2ND VERTICAL EYE!
-                </span>
-              )}
-            </div>
-
-            <h4
-              className={
-                isRiso
-                  ? 'relative z-10 text-sm font-extrabold uppercase tracking-tight text-[#183660]'
-                  : 'relative z-10 text-sm font-bold text-white'
-              }
-            >
-              {activeClip.title}
-            </h4>
-            <p
-              className={
-                isRiso
-                  ? 'relative z-10 mt-1.5 text-xs leading-relaxed text-[#4A6B94]'
-                  : 'relative z-10 mt-1.5 text-xs leading-relaxed text-slate-300'
-              }
-            >
-              {activeClip.sceneDesc}
-            </p>
-
-            {activeClip.id === 8 && (
-              <div
-                className={
-                  isRiso
-                    ? 'relative z-10 mt-3 border-[1.5px] border-[#183660] bg-[#D85A44] px-2.5 py-1 text-xs font-extrabold text-[#FAF8F3]'
-                    : 'relative z-10 mt-3 rounded border border-[#F59E0B]/60 bg-[#0F172A]/95 px-2.5 py-1.5 text-xs font-extrabold tracking-tight text-[#FCD34D]'
-                }
-              >
-                From everywhere, to Sapporo.
-              </div>
-            )}
-          </div>
-
-          <div className="space-y-2 pb-12">
-            <div
-              className={
-                isRiso
-                  ? 'border border-[#F3EFE6]/30 bg-[#112746] px-2.5 py-1.5 text-[11px] text-[#F3EFE6]'
-                  : 'rounded bg-slate-900/90 px-2.5 py-1.5 text-[11px] text-slate-300 ring-1 ring-slate-700/70'
-              }
-            >
-              <span className="font-mono-beacon text-[10px] font-bold text-[#F59E0B]">
-                AUDIO:{' '}
-              </span>
-              {activeClip.audioCue}
-            </div>
-            {onSelectClipLandmark && (
-              <button
-                type="button"
-                onClick={() => onSelectClipLandmark(activeClip)}
-                className="w-full rounded bg-slate-800/90 px-2 py-1 font-mono-beacon text-[10px] font-semibold text-[#38BDF8] transition hover:bg-slate-700"
-              >
-                Walk Alien to This Spot →
-              </button>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Slim Bottom Transport Bar (visible whenever playing or hovered in modal) */}
-      {playbackActive && (
-        <div
-          className={
-            isRiso
-              ? 'absolute inset-x-0 bottom-0 border-t border-[#F3EFE6]/25 bg-[#112746]/95 px-3 pb-2.5 pt-2.5'
-              : 'absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091122] via-[#091122]/90 to-transparent px-3 pb-2.5 pt-5'
-          }
-        >
-          <div className="relative mb-2 h-3 cursor-pointer" role="group" aria-label="Reel timeline">
-            <div
-              onClick={(ev) => {
-                const rect = ev.currentTarget.getBoundingClientRect();
-                const ratio = (ev.clientX - rect.left) / Math.max(1, rect.width);
-                seekToSec(ratio * REEL_DURATION_SEC);
-              }}
-              className={`relative top-1 h-1.5 w-full overflow-hidden ${
-                isRiso ? 'bg-[#4A6B94]/45' : 'rounded-full bg-slate-700'
-              }`}
-            >
-              <div
-                className={`h-full transition-[width] duration-75 ${
-                  isRiso ? 'bg-[#D85A44]' : 'bg-[#DF4B38]'
-                }`}
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            {STORYBOARD_CLIPS.map((clip) => {
-              const leftPct = (clip.startSec / REEL_DURATION_SEC) * 100;
-              const isActive = clip.id === activeClip.id;
-              return (
-                <button
-                  key={clip.id}
-                  type="button"
-                  title={`Clip ${clip.id}: ${clip.title}`}
-                  aria-label={`Jump to Clip ${clip.id}: ${clip.title}`}
-                  onClick={() => seekToSec(clip.startSec)}
-                  style={{ left: `${leftPct}%` }}
-                  className={`absolute top-0 h-3.5 w-1.5 -translate-x-1/2 transition ${
-                    isRiso
-                      ? isActive
-                        ? 'bg-[#FAF8F3] scale-110'
-                        : 'bg-[#F3EFE6]/55 hover:bg-[#FAF8F3]'
-                      : isActive
-                        ? 'rounded-sm bg-[#F59E0B] scale-110'
-                        : 'rounded-sm bg-slate-400/70 hover:bg-white'
-                  }`}
-                />
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between text-xs text-[#F3EFE6]">
-            <div className="flex items-center gap-1.5">
-              <button
-                type="button"
-                onClick={() => setIsPlaying((p) => !p)}
-                aria-label={isPlaying ? 'Pause Reel' : 'Play Reel'}
-                className={
-                  isRiso
-                    ? 'flex h-7 w-7 items-center justify-center border border-[#F3EFE6]/40 bg-[#183660] text-[#FAF8F3] hover:bg-[#D85A44]'
-                    : 'flex h-7 w-7 items-center justify-center rounded-md bg-slate-800 text-white hover:bg-[#DF4B38]'
-                }
-              >
-                {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
-              </button>
-              <button
-                type="button"
-                onClick={() => setIsMuted((m) => !m)}
-                aria-label={isMuted ? 'Unmute Reel' : 'Mute Reel'}
-                className={
-                  isRiso
-                    ? 'flex h-7 w-7 items-center justify-center border border-[#F3EFE6]/40 bg-[#183660] text-[#FAF8F3] hover:bg-[#D85A44]'
-                    : 'flex h-7 w-7 items-center justify-center rounded-md bg-slate-800 text-white hover:bg-slate-700'
-                }
-              >
-                {isMuted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-              </button>
-              <span className="ml-1 font-mono-beacon text-[11px] text-[#F3EFE6]/85">
-                0:{String(Math.floor(currentSec)).padStart(2, '0')} / 0:20
-              </span>
-            </div>
-
-            {isRiso ? (
-              <button
-                type="button"
-                onClick={handleResetPoster}
-                aria-label="Return to poster keyframe"
-                title="Return to poster still"
-                className="flex h-6 w-6 items-center justify-center border border-[#F3EFE6]/40 bg-[#183660] text-[#F3EFE6] hover:bg-[#D85A44]"
-              >
-                <X className="h-3 w-3" />
-              </button>
-            ) : (
-              <span className="font-mono-beacon text-[10px] font-bold text-[#38BDF8]">
-                9:16
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  );
 
   if (isRiso) {
     return (
@@ -585,11 +243,87 @@ export function ReelPlayer({
           SAPPORO FILM CAMPAIGN / 35MM REEL 01 / SOUND OPTICAL / FRAME 9:16
         </span>
 
-        {/* Crisp 1.5px Frame Directly Around 9:16 Media */}
+        {/* Crisp 1.5px Frame Directly Around Looping 9:16 Video */}
         <div
           className={`relative aspect-[9/16] ${widthClass} overflow-hidden border-[1.5px] border-[#183660] bg-[#183660]`}
         >
-          {frameContent}
+          <video
+            ref={videoRef}
+            src="/video/from-everywhere-to-sapporo.mp4"
+            autoPlay
+            loop
+            playsInline
+            muted={effectiveMuted}
+            preload="auto"
+            onCanPlay={() => {
+              setMp4Available(true);
+              setVideoError(false);
+            }}
+            onError={() => setVideoError(true)}
+            onClick={handleTogglePlay}
+            className={
+              videoError
+                ? 'hidden'
+                : 'h-full w-full cursor-pointer object-cover'
+            }
+          />
+
+          {videoError && (
+            <div className="flex h-full w-full items-center justify-center bg-[#EDE8DD] p-4 text-center">
+              <div className="border-[1.5px] border-[#183660] bg-[#FAF8F3] px-4 py-3 font-mono-beacon text-[10px] font-bold text-[#183660]">
+                VIDEO UNAVAILABLE
+              </div>
+            </div>
+          )}
+
+          {/* Clean Bottom Bar: Play/Pause, Mute/Unmute, Native Share */}
+          <div className="absolute inset-x-0 bottom-0 flex items-center justify-between border-t border-[#F3EFE6]/25 bg-[#112746]/88 px-3 py-2 text-xs text-[#F3EFE6]">
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={handleTogglePlay}
+                aria-label={effectivePlaying ? 'Pause Reel' : 'Play Reel'}
+                className="flex h-7 w-7 items-center justify-center border border-[#F3EFE6]/40 bg-[#183660] text-[#FAF8F3] transition hover:bg-[#D85A44]"
+              >
+                {effectivePlaying ? (
+                  <Pause className="h-3.5 w-3.5" />
+                ) : (
+                  <Play className="h-3.5 w-3.5" />
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={handleToggleMute}
+                aria-label={effectiveMuted ? 'Unmute Reel' : 'Mute Reel'}
+                className="flex h-7 w-7 items-center justify-center border border-[#F3EFE6]/40 bg-[#183660] text-[#FAF8F3] transition hover:bg-[#D85A44]"
+              >
+                {effectiveMuted ? (
+                  <VolumeX className="h-3.5 w-3.5" />
+                ) : (
+                  <Volume2 className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleShare()}
+              aria-label="Share campaign link"
+              className="inline-flex h-7 items-center gap-1.5 border border-[#F3EFE6]/40 bg-[#D85A44] px-2.5 font-mono-beacon text-[10px] font-bold uppercase tracking-wider text-[#FAF8F3] transition hover:bg-[#183660]"
+            >
+              {shareFeedback === 'copied' ? (
+                <>
+                  <Check className="h-3 w-3" />
+                  COPIED
+                </>
+              ) : (
+                <>
+                  <Share2 className="h-3 w-3" />
+                  SHARE
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -637,7 +371,179 @@ export function ReelPlayer({
           }
           className={`relative aspect-[9/16] ${widthClass} overflow-hidden rounded-[26px] border-4 border-[#1E293B] bg-[#0B1324] shadow-[0_0_0_2px_#0F172A,0_16px_40px_rgba(0,0,0,0.5)]`}
         >
-          {frameContent}
+          <video
+            ref={videoRef}
+            src="/video/from-everywhere-to-sapporo.mp4"
+            autoPlay
+            playsInline
+            loop
+            muted={effectiveMuted}
+            onLoadedMetadata={(ev) => {
+              const targetTime = findInitialTime(initialClipId);
+              if (targetTime > 0) {
+                ev.currentTarget.currentTime = targetTime;
+              }
+            }}
+            onCanPlay={() => setMp4Available(true)}
+            onError={() => setMp4Available(false)}
+            onTimeUpdate={(ev) => {
+              if (!usingStoryboard) {
+                setCurrentSec(ev.currentTarget.currentTime % REEL_DURATION_SEC);
+              }
+            }}
+            className={usingStoryboard ? 'hidden' : 'h-full w-full object-cover'}
+          />
+
+          {usingStoryboard && (
+            <div className="relative flex h-full w-full flex-col justify-between bg-gradient-to-b from-[#091122] via-[#13213B] to-[#0F172A] p-3.5 text-[#EEF3F9]">
+              <div className="flex items-center justify-between gap-2 border-b border-white/20 pb-2">
+                <span className="rounded bg-[#0F172A]/85 px-2 py-0.5 font-mono-beacon text-[10px] font-semibold text-[#38BDF8] ring-1 ring-[#38BDF8]/40">
+                  CLIP 0{activeClip.id}/08 · {activeClip.timestampLabel}
+                </span>
+                <span className="rounded bg-[#DF4B38]/20 px-1.5 py-0.5 font-mono-beacon text-[9px] text-[#FCA5A5]">
+                  {activeClip.productionMode === 'AI Keyframe / CGI Alien' ? 'CGI / AI' : '9:16 PLATE'}
+                </span>
+              </div>
+
+              <div className="relative my-2 flex flex-1 flex-col items-center justify-center overflow-hidden rounded-xl border border-slate-700/80 bg-[#0B1324]/80 p-3 text-center">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-35"
+                  style={{
+                    backgroundImage:
+                      'radial-gradient(#EEF3F9 1px, transparent 1px), radial-gradient(#38BDF8 1px, transparent 1px)',
+                    backgroundSize: '26px 26px',
+                    backgroundPosition: '0 0, 13px 13px',
+                  }}
+                />
+
+                <div className="relative z-10 mb-3 flex flex-col items-center">
+                  <div className="h-2 w-1 rounded-t bg-[#38BDF8]" />
+                  <div className="flex h-16 w-16 flex-col items-center justify-center gap-1.5 rounded-lg border-2 border-[#0F172A] bg-[#A7F3D0] shadow-[0_4px_0_#065F46]">
+                    {eyeSnapped && (
+                      <div
+                        className={`flex h-4 w-9 items-center justify-center rounded-sm border-2 border-[#0F172A] bg-white transition-all duration-200 ${
+                          activeClip.hasEyeSnap ? 'scale-110 ring-2 ring-[#DF4B38]' : ''
+                        }`}
+                      >
+                        <div className="h-2 w-2 bg-[#0F172A]" />
+                      </div>
+                    )}
+                    <div className="flex h-4 w-9 items-center justify-center rounded-sm border-2 border-[#0F172A] bg-white">
+                      <div className="h-2 w-2 bg-[#0F172A]" />
+                    </div>
+                  </div>
+                  <div className="mt-0.5 h-3 w-12 rounded-sm border border-[#0F172A] bg-[#DF4B38]" />
+                  {activeClip.hasEyeSnap && (
+                    <span className="mt-1.5 rounded bg-[#DF4B38] px-2 py-0.5 font-pixel text-[9px] text-white">
+                      0:05 · 2ND VERTICAL EYE!
+                    </span>
+                  )}
+                </div>
+
+                <h4 className="relative z-10 text-sm font-bold text-white">
+                  {activeClip.title}
+                </h4>
+                <p className="relative z-10 mt-1.5 text-xs leading-relaxed text-slate-300">
+                  {activeClip.sceneDesc}
+                </p>
+
+                {activeClip.id === 8 && (
+                  <div className="relative z-10 mt-3 rounded border border-[#F59E0B]/60 bg-[#0F172A]/95 px-2.5 py-1.5 text-xs font-extrabold tracking-tight text-[#FCD34D]">
+                    From everywhere, to Sapporo.
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2 pb-12">
+                <div className="rounded bg-slate-900/90 px-2.5 py-1.5 text-[11px] text-slate-300 ring-1 ring-slate-700/70">
+                  <span className="font-mono-beacon text-[10px] font-bold text-[#F59E0B]">
+                    AUDIO:{' '}
+                  </span>
+                  {activeClip.audioCue}
+                </div>
+                {onSelectClipLandmark && (
+                  <button
+                    type="button"
+                    onClick={() => onSelectClipLandmark(activeClip)}
+                    className="w-full rounded bg-slate-800/90 px-2 py-1 font-mono-beacon text-[10px] font-semibold text-[#38BDF8] transition hover:bg-slate-700"
+                  >
+                    Walk Alien to This Spot →
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#091122] via-[#091122]/90 to-transparent px-3 pb-2.5 pt-5">
+            <div className="relative mb-2 h-3 cursor-pointer" role="group" aria-label="Reel timeline">
+              <div
+                onClick={(ev) => {
+                  const rect = ev.currentTarget.getBoundingClientRect();
+                  const ratio = (ev.clientX - rect.left) / Math.max(1, rect.width);
+                  seekToSec(ratio * REEL_DURATION_SEC);
+                }}
+                className="relative top-1 h-1.5 w-full overflow-hidden rounded-full bg-slate-700"
+              >
+                <div
+                  className="h-full bg-[#DF4B38] transition-[width] duration-75"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              {STORYBOARD_CLIPS.map((clip) => {
+                const leftPct = (clip.startSec / REEL_DURATION_SEC) * 100;
+                const isActive = clip.id === activeClip.id;
+                return (
+                  <button
+                    key={clip.id}
+                    type="button"
+                    title={`Clip ${clip.id}: ${clip.title}`}
+                    aria-label={`Jump to Clip ${clip.id}: ${clip.title}`}
+                    onClick={() => seekToSec(clip.startSec)}
+                    style={{ left: `${leftPct}%` }}
+                    className={`absolute top-0 h-3.5 w-1.5 -translate-x-1/2 rounded-sm transition ${
+                      isActive ? 'bg-[#F59E0B] scale-110' : 'bg-slate-400/70 hover:bg-white'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <div className="flex items-center justify-between text-xs text-[#F3EFE6]">
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleTogglePlay}
+                  aria-label={effectivePlaying ? 'Pause Reel' : 'Play Reel'}
+                  className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-800 text-white hover:bg-[#DF4B38]"
+                >
+                  {effectivePlaying ? (
+                    <Pause className="h-3.5 w-3.5" />
+                  ) : (
+                    <Play className="h-3.5 w-3.5" />
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleToggleMute}
+                  aria-label={effectiveMuted ? 'Unmute Reel' : 'Mute Reel'}
+                  className="flex h-7 w-7 items-center justify-center rounded-md bg-slate-800 text-white hover:bg-slate-700"
+                >
+                  {effectiveMuted ? (
+                    <VolumeX className="h-3.5 w-3.5" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" />
+                  )}
+                </button>
+                <span className="ml-1 font-mono-beacon text-[11px] text-[#F3EFE6]/85">
+                  0:{String(Math.floor(currentSec)).padStart(2, '0')} / 0:20
+                </span>
+              </div>
+              <span className="font-mono-beacon text-[10px] font-bold text-[#38BDF8]">
+                9:16
+              </span>
+            </div>
+          </div>
         </div>
       </div>
 
