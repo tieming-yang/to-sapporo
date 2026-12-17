@@ -14,7 +14,7 @@ describe('Layer 0 autonomous multi-shape risograph footprint engine', () => {
     expect(marginTracks.length).toBe(16);
     expect(marginTracks.every((s) => s.permanent)).toBe(true);
     const shapes = new Set(marginTracks.map((s) => s.shape));
-    expect(shapes).toEqual(new Set(['boot', 'geta', 'fox', 'alien']));
+    expect(shapes).toEqual(new Set(['boot', 'geta', 'snowshoe', 'fox', 'bird', 'alien']));
   });
 
   it('spawns autonomous walkers that step across snow in multiple shapes without user input', () => {
