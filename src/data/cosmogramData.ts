@@ -10,6 +10,9 @@ export interface CosmogramLangOption {
   readonly shortLabel: string;
 }
 
+/** Video playback state driving the Reel Play/Loading/Error overlays. */
+export type VideoPlaybackState = 'idle' | 'loading' | 'playing' | 'error';
+
 /** UI chrome labels localized in 4 languages (defaulting to English). */
 export interface CosmogramUiCopy {
   readonly subtitleBrand: string;
@@ -30,6 +33,7 @@ export interface CosmogramUiCopy {
   readonly taggedMapSubheading: LocalizedText;
   readonly openLinkedPostBtn: LocalizedText;
   readonly watchWithSoundHint: LocalizedText;
+  readonly loadingVideoHint: LocalizedText;
 }
 
 /** Circular IG Story Highlight metadata. */
@@ -58,6 +62,7 @@ export interface CosmogramPost {
   readonly pinned: boolean;
   readonly mediaKind: 'video' | 'image';
   readonly mediaSrc: string;
+  readonly posterSrc?: string;
   readonly alt: string;
   readonly eyeState: '1 EYE ACTIVE' | '2ND EYE UNLOCKED' | '2 EYES OPEN';
   readonly baseLikes: number;
@@ -147,6 +152,12 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     'タップして音声付きで再生',
     '點擊開啟有聲播放',
     '点击开启有声播放',
+  ),
+  loadingVideoHint: localized(
+    'Loading video...',
+    '動画を読み込み中...',
+    '影片載入中...',
+    '视频加载中...',
   ),
 };
 
@@ -270,6 +281,7 @@ export const COSMOGRAM_POSTS: readonly CosmogramPost[] = [
     pinned: true,
     mediaKind: 'video',
     mediaSrc: '/video/from-everywhere-to-sapporo.mp4',
+    posterSrc: '/images/cosmogram/reel-poster.jpg',
     alt: '20-second vertical commercial Reel capturing the visiting alien in Sapporo from landing to Odori TV Tower.',
     eyeState: '2 EYES OPEN',
     baseLikes: 18420,

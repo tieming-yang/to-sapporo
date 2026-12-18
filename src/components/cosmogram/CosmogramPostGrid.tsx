@@ -42,11 +42,10 @@ export function CosmogramPostGrid({
             className="group relative aspect-[4/5] w-full overflow-hidden bg-[#121212] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             {post.mediaKind === 'video' ? (
-              <video
-                src={`${post.mediaSrc}#t=0.001`}
-                preload="metadata"
-                muted
-                playsInline
+              <img
+                src={post.posterSrc ?? '/images/cosmogram/reel-poster.jpg'}
+                alt={post.alt}
+                loading="eager"
                 className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
               />
             ) : (

@@ -3,11 +3,13 @@ import {
   Check,
   Copy,
   Heart,
+  Loader2,
   MapPin,
   MessageCircle,
   Pause,
   Pin,
   Play,
+  RotateCcw,
   Share2,
   UserCheck,
   UserPlus,
@@ -20,6 +22,7 @@ import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_UI,
   type CosmogramPost,
+  type VideoPlaybackState,
 } from '../../data/cosmogramData';
 import { shareCampaignLink } from '../../lib/shareCampaign';
 import { CosmicVerifiedBadge } from './CosmogramProfileHeader';
@@ -62,7 +65,7 @@ export function CosmogramReelsTab({
   const copyTimerRef = useRef<number | null>(null);
   const shareTimerRef = useRef<number | null>(null);
 
-  const [isPlaying, setIsPlaying] = useState(false);
+  const [playbackState, setPlaybackState] = useState<VideoPlaybackState>('idle');
   const [isMuted, setIsMuted] = useState(false);
   const [captionExpanded, setCaptionExpanded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -84,15 +87,18 @@ export function CosmogramReelsTab({
     if (!video) {
       return;
     }
-    if (isPlaying) {
+    if (playbackState === 'playing' || playbackState === 'loading') {
       video.pause();
-      setIsPlaying(false);
+      setPlaybackState('idle');
       return;
     }
+    if (playbackState === 'error') {
+      video.load();
+    }
     video.muted = isMuted;
-    setIsPlaying(true);
+    setPlaybackState(video.readyState >= 3 ? 'playing' : 'loading');
     void video.play().catch(() => {
-      setIsPlaying(false);
+      setPlaybackState(video.error ? 'error' : 'idle');
     });
   };
 
@@ -140,11 +146,27 @@ export function CosmogramReelsTab({
       <div className="relative h-full w-full overflow-hidden bg-black md:mx-auto md:aspect-[9/16] md:h-auto md:max-w-[310px] md:rounded-2xl md:border md:border-[#363636] md:shadow-[0_18px_50px_rgba(0,0,0,0.65)]">
         <video
           ref={videoRef}
-          src={`${reelPost.mediaSrc}#t=0.001`}
+          src={reelPost.mediaSrc}
+          poster={reelPost.posterSrc}
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           muted={isMuted}
+          onWaiting={() =>
+            setPlaybackState((s) => (s === 'idle' ? 'idle' : 'loading'))
+          }
+          onPlaying={() => setPlaybackState('playing')}
+          onCanPlay={() =>
+            setPlaybackState((s) =>
+              s === 'loading' && videoRef.current && !videoRef.current.paused
+                ? 'playing'
+                : s,
+            )
+          }
+          onPause={() =>
+            setPlaybackState((s) => (s === 'error' ? 'error' : 'idle'))
+          }
+          onError={() => setPlaybackState('error')}
           onClick={handleTogglePlay}
           className="h-full w-full cursor-pointer object-cover"
         />
@@ -166,7 +188,7 @@ export function CosmogramReelsTab({
         </button>
 
         {/* Paused Center Play Trigger */}
-        {!isPlaying && (
+        {playbackState === 'idle' && (
           <button
             type="button"
             onClick={handleTogglePlay}
@@ -178,6 +200,38 @@ export function CosmogramReelsTab({
             </span>
             <span className="rounded-full bg-black/80 px-3 py-1 font-mono-beacon text-[11px] font-semibold text-white">
               {COSMOGRAM_UI.watchWithSoundHint[lang]}
+            </span>
+          </button>
+        )}
+
+        {playbackState === 'loading' && (
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            aria-label="Loading video — tap to cancel"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/45 backdrop-blur-[1px]"
+          >
+            <span className="flex h-16 w-16 items-center justify-center rounded-full border border-[#38BDF8]/70 bg-black/80 text-[#38BDF8] shadow-[0_0_24px_rgba(56,189,248,0.35)]">
+              <Loader2 className="h-7 w-7 animate-spin" />
+            </span>
+            <span className="rounded-full bg-black/80 px-3 py-1 font-mono-beacon text-[11px] font-semibold text-white">
+              {COSMOGRAM_UI.loadingVideoHint[lang]}
+            </span>
+          </button>
+        )}
+
+        {playbackState === 'error' && (
+          <button
+            type="button"
+            onClick={handleTogglePlay}
+            aria-label="Video failed to load — tap to retry"
+            className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-black/60"
+          >
+            <span className="flex h-14 w-14 items-center justify-center rounded-full border border-[#DF4B38] bg-black/80 text-[#DF4B38]">
+              <RotateCcw className="h-6 w-6" />
+            </span>
+            <span className="rounded-full bg-black/80 px-3 py-1 font-mono-beacon text-[11px] font-semibold text-white">
+              Tap to retry
             </span>
           </button>
         )}
@@ -310,10 +364,20 @@ export function CosmogramReelsTab({
             <button
               type="button"
               onClick={handleTogglePlay}
-              aria-label={isPlaying ? 'Pause Reel' : 'Play Reel'}
+              aria-label={
+                playbackState === 'playing' || playbackState === 'loading'
+                  ? 'Pause Reel'
+                  : 'Play Reel'
+              }
               className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-[#38BDF8] hover:text-black"
             >
-              {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="ml-0.5 h-4 w-4" />}
+              {playbackState === 'loading' ? (
+                <Loader2 className="h-4 w-4 animate-spin text-[#38BDF8]" />
+              ) : playbackState === 'playing' ? (
+                <Pause className="h-4 w-4" />
+              ) : (
+                <Play className="ml-0.5 h-4 w-4" />
+              )}
             </button>
             <button
               type="button"
