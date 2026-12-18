@@ -27,7 +27,7 @@ export interface CosmogramUiCopy {
   readonly followingStatLabel: LocalizedText;
   readonly followBtn: LocalizedText;
   readonly followingBtn: LocalizedText;
-  readonly sendBeaconBtn: LocalizedText;
+  readonly directorBtn: LocalizedText;
   readonly creatorBioCredit: LocalizedText;
   readonly creatorPromptEyebrow: LocalizedText;
   readonly creatorPromptTitle: LocalizedText;
@@ -38,10 +38,9 @@ export interface CosmogramUiCopy {
   readonly postCommentBtn: LocalizedText;
   readonly tabsPosts: LocalizedText;
   readonly tabsReels: LocalizedText;
-  readonly tabsTagged: LocalizedText;
-  readonly taggedMapHeading: LocalizedText;
-  readonly taggedMapSubheading: LocalizedText;
-  readonly openLinkedPostBtn: LocalizedText;
+  readonly tabsDirector: LocalizedText;
+  readonly directorHeaderTitle: LocalizedText;
+  readonly directorInstagramCta: LocalizedText;
   readonly watchWithSoundHint: LocalizedText;
   readonly loadingVideoHint: LocalizedText;
 }
@@ -126,7 +125,7 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
   followingStatLabel: localized('following', 'フォロー中', '追蹤中', '关注'),
   followBtn: localized('Follow', 'フォローする', '追蹤', '关注'),
   followingBtn: localized('Following', 'フォロー中', '追蹤中', '已关注'),
-  sendBeaconBtn: localized('Beacon Map', 'ビーコン地図', '信標地圖', '信标地图'),
+  directorBtn: localized('Director', '監督・制作', '導演介紹', '导演介绍'),
   pinnedBadge: localized('PINNED', '固定済み', '已置頂', '已置顶'),
   likesSuffix: localized('likes', '件の「いいね！」', '個讚', '次赞'),
   commentPlaceholder: localized(
@@ -138,24 +137,18 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
   postCommentBtn: localized('Post', '投稿', '發佈', '发布'),
   tabsPosts: localized('POSTS', '投稿', '貼文', '帖子'),
   tabsReels: localized('REELS', 'リール', '連續短片', '短视频'),
-  tabsTagged: localized('BEACON', 'ビーコン', '座標打卡', '坐标打卡'),
-  taggedMapHeading: localized(
-    'Wrist-Beacon Transmission Coordinates',
-    'リストビーコン発信座標ログ',
-    '手環信標發射座標紀錄',
-    '手环信标发射坐标记录',
+  tabsDirector: localized('DIRECTOR', '監督', '導演', '导演'),
+  directorHeaderTitle: localized(
+    'The Creator',
+    'The Creator',
+    'The Creator',
+    'The Creator',
   ),
-  taggedMapSubheading: localized(
-    'Decoded Earth winter coordinates from @gx089.442b. Inspect each Sapporo spot or check in alongside fellow travellers.',
-    '@gx089.442b が発信した地球の冬座標。札幌の各スポットと旅仲間たちの足跡をチェック。',
-    '解碼自 @gx089.442b 的地球冬日座標。瀏覽札幌各據點，或與旅伴們一同留下足跡。',
-    '解码自 @gx089.442b 的地球冬日坐标。浏览札幌各据点，或与旅伴们一同留下足迹。',
-  ),
-  openLinkedPostBtn: localized(
-    'Open Grid Post',
-    'この投稿を開く',
-    '開啟對應貼文',
-    '打开对应帖子',
+  directorInstagramCta: localized(
+    'Follow @199891y on Instagram',
+    'Instagramで @199891y を見る',
+    '在 Instagram 追蹤 @199891y',
+    '在 Instagram 关注 @199891y',
   ),
   watchWithSoundHint: localized(
     'Tap to play with audio',
@@ -194,6 +187,22 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     '访问 @199891y',
   ),
 };
+
+/** Localized director bio paragraphs displayed in the Creator tab on Cosmogram. */
+export const DIRECTOR_BIO_PARAGRAPHS: readonly LocalizedText[] = [
+  localized(
+    'Visual storyteller blending deadpan short-form filmmaking, AI-assisted character worldbuilding, and interactive web experiences.',
+    'シュールで淡々としたショートフィルム映像、AIを活用したキャラクターの世界観設計、そしてインタラクティブなWeb体験を掛け合わせるビジュアル・ストーリーテラー。',
+    '結合冷面幽默短片敘事、AI 輔助角色世界觀建構與互動式網頁體驗的視覺創作者。',
+    '结合冷幽默短片叙事、AI 辅助角色世界观构建与交互式网页体验的视觉创作者。',
+  ),
+  localized(
+    '"From everywhere, to Sapporo." started with a simple premise: an interstellar visitor lands in Hokkaido for a 20-minute layover, tastes one bowl of steaming Sapporo miso ramen, and cancels the flight home. Instead of a standard video landing page, I built Cosmogram to turn the 20-second Reel into a living personal profile viewers can explore frame by frame.',
+    '『From everywhere, to Sapporo.』はシンプルな発想から生まれました。20分間の乗り継ぎで北海道に降り立った異星の旅人が、湯気立つ札幌味噌ラーメンを一口味わって帰りの便をキャンセルしてしまう物語です。通常の動画特設ページの代わりに、この20秒リールを一コマずつ辿れる生きたプロフィール「Cosmogram」として仕立てました。',
+    '《From everywhere, to Sapporo.》始於一個簡單的靈感：一位星際旅人原本只打算在北海道短暫轉機 20 分鐘，卻在嚐過一碗熱騰騰的札幌味噌拉麵後，決定取消返程班機。我沒有做傳統的影片登陸頁，而是打造了 Cosmogram，讓這支 20 秒短片化身為可以逐格探索的社群個人檔案。',
+    '《From everywhere, to Sapporo.》源于一个简单的设想：一位星际旅人原本只打算在北海道短暂停留 20 分钟转机，却在尝过一碗热气腾腾的札幌味噌拉面后取消了返航。我没有制作常规的视频着陆页，而是打造了 Cosmogram，将这支 20 秒短片变成可以逐帧探索的动态个人主页。',
+  ),
+];
 
 /** Visiting alien's Cosmogram personal profile metadata. */
 export const COSMOGRAM_PROFILE: CosmogramProfile = {

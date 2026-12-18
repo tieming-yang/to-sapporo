@@ -16,7 +16,6 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
-import { BEACON_PINS, type BeaconPin } from '../../data/beaconPins';
 import type { CaptionLang } from '../../data/campaignCopy';
 import {
   COSMOGRAM_PROFILE,
@@ -35,7 +34,6 @@ interface CosmogramReelsTabProps {
   readonly lang: CaptionLang;
   readonly onToggleLike: (postId: string) => void;
   readonly onToggleFollow: () => void;
-  readonly onSelectPin: (pinId: BeaconPin['id']) => void;
   readonly onOpenComments: () => void;
   readonly onReelFirstPlayFinished?: () => void;
 }
@@ -59,7 +57,6 @@ export function CosmogramReelsTab({
   lang,
   onToggleLike,
   onToggleFollow,
-  onSelectPin,
   onOpenComments,
   onReelFirstPlayFinished,
 }: CosmogramReelsTabProps): ReactElement {
@@ -341,14 +338,10 @@ export function CosmogramReelsTab({
             </div>
 
             {reelPost.beaconPinId && (
-              <button
-                type="button"
-                onClick={() => onSelectPin(reelPost.beaconPinId!)}
-                className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#38BDF8] backdrop-blur-sm"
-              >
+              <div className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#38BDF8] backdrop-blur-sm">
                 <MapPin className="h-3 w-3" />
                 <span>{reelPost.location[lang]}</span>
-              </button>
+              </div>
             )}
 
             <button
@@ -482,32 +475,6 @@ export function CosmogramReelsTab({
                 </>
               )}
             </button>
-          </div>
-        </div>
-
-        <div className="border-t border-[#262626] pt-4">
-          <p className="font-mono-beacon text-[11px] font-bold uppercase tracking-wider text-[#A8A8A8]">
-            FILMING BEACON COORDINATES
-          </p>
-          <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-            {BEACON_PINS.slice(0, 4).map((pin) => (
-              <button
-                key={pin.id}
-                type="button"
-                onClick={() => onSelectPin(pin.id)}
-                className="flex items-start justify-between gap-2 rounded-xl border border-[#262626] bg-[#121212] p-3 text-left transition hover:border-[#38BDF8]/70 hover:bg-[#161B26]"
-              >
-                <div className="min-w-0">
-                  <p className="font-mono-beacon text-[10px] font-bold text-[#38BDF8]">
-                    {pin.pinNumber} · {pin.coordinates}
-                  </p>
-                  <p className="mt-0.5 truncate text-xs font-semibold text-white">
-                    {pin.title}
-                  </p>
-                </div>
-                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#A8A8A8]" />
-              </button>
-            ))}
           </div>
         </div>
       </div>

@@ -36,7 +36,6 @@ import {
   type VideoPlaybackState,
 } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
-import type { BeaconPin } from '../../data/beaconPins';
 import type { CommentInput, VisitorComment } from '../../data/cosmogramStorage';
 import { shareCampaignLink } from '../../lib/shareCampaign';
 import { CosmicVerifiedBadge } from './CosmogramProfileHeader';
@@ -58,7 +57,6 @@ interface CosmogramPostModalProps {
   readonly onToggleLike: (postId: string, forceLike?: boolean) => void;
   readonly onToggleSave: (postId: string) => void;
   readonly onToggleFollow: () => void;
-  readonly onJumpToBeaconPin: (pinId: BeaconPin['id']) => void;
   readonly onSubmitComment: (postId: string, input: CommentInput) => string | null;
   readonly onReelFirstPlayFinished?: () => void;
 }
@@ -79,7 +77,6 @@ interface PostModalBodyProps {
   readonly onToggleLike: (postId: string, forceLike?: boolean) => void;
   readonly onToggleSave: (postId: string) => void;
   readonly onToggleFollow: () => void;
-  readonly onJumpToBeaconPin: (pinId: BeaconPin['id']) => void;
   readonly onSubmitComment: (postId: string, input: CommentInput) => string | null;
   readonly onReelFirstPlayFinished?: () => void;
   readonly onClose: () => void;
@@ -108,7 +105,6 @@ function PostModalBody({
   onToggleLike,
   onToggleSave,
   onToggleFollow,
-  onJumpToBeaconPin,
   onSubmitComment,
   onReelFirstPlayFinished,
   onClose,
@@ -566,14 +562,10 @@ function PostModalBody({
             </div>
 
             {post.beaconPinId ? (
-              <button
-                type="button"
-                onClick={() => onJumpToBeaconPin(post.beaconPinId!)}
-                className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#38BDF8] backdrop-blur-sm"
-              >
+              <div className="inline-flex max-w-full items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[11px] font-semibold text-[#38BDF8] backdrop-blur-sm">
                 <MapPin className="h-3 w-3 shrink-0" />
                 <span className="truncate">{post.location[lang]}</span>
-              </button>
+              </div>
             ) : (
               <p className="text-[11px] font-medium text-white/80 drop-shadow">
                 {post.location[lang]}
@@ -729,14 +721,10 @@ function PostModalBody({
                 )}
               </div>
               {post.beaconPinId ? (
-                <button
-                  type="button"
-                  onClick={() => onJumpToBeaconPin(post.beaconPinId!)}
-                  className="inline-flex max-w-full items-center gap-1 truncate text-[11px] text-[#38BDF8] hover:underline"
-                >
+                <div className="inline-flex max-w-full items-center gap-1 truncate text-[11px] text-[#38BDF8]">
                   <MapPin className="h-3 w-3 shrink-0" />
                   <span className="truncate">{post.location[lang]}</span>
-                </button>
+                </div>
               ) : (
                 <p className="truncate text-[11px] text-[#A8A8A8]">{post.location[lang]}</p>
               )}
@@ -943,7 +931,6 @@ export function CosmogramPostModal({
   onToggleLike,
   onToggleSave,
   onToggleFollow,
-  onJumpToBeaconPin,
   onSubmitComment,
   onReelFirstPlayFinished,
 }: CosmogramPostModalProps): ReactElement {
@@ -1013,7 +1000,6 @@ export function CosmogramPostModal({
         onToggleLike={onToggleLike}
         onToggleSave={onToggleSave}
         onToggleFollow={onToggleFollow}
-        onJumpToBeaconPin={onJumpToBeaconPin}
         onSubmitComment={onSubmitComment}
         onReelFirstPlayFinished={onReelFirstPlayFinished}
         onClose={onClose}

@@ -6,6 +6,7 @@ import {
   COSMOGRAM_STORIES,
   COSMOGRAM_UI,
   CREATOR_PORTFOLIO,
+  DIRECTOR_BIO_PARAGRAPHS,
 } from '../cosmogramData';
 import type { CaptionLang } from '../campaignCopy';
 
@@ -49,15 +50,23 @@ describe('cosmogramData', () => {
     }
   });
 
-  it('exposes the @199891y portfolio URL and 4-language creator CTA strings', () => {
+  it('exposes the @199891y portfolio URL and 4-language creator CTA and director bio strings', () => {
     expect(CREATOR_PORTFOLIO.url).toBe('https://www.instagram.com/199891y/');
     expect(COSMOGRAM_PROFILE.followingTarget).toBe('@199891y');
+    expect(DIRECTOR_BIO_PARAGRAPHS).toHaveLength(2);
 
     for (const lang of REQUIRED_LANGS) {
       expect(COSMOGRAM_UI.creatorBioCredit[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.creatorPromptEyebrow[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.creatorPromptTitle[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.creatorPromptCta[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.directorBtn[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.tabsDirector[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.directorHeaderTitle[lang]).toBe('The Creator');
+      expect(COSMOGRAM_UI.directorInstagramCta[lang].length).toBeGreaterThan(0);
+      for (const paragraph of DIRECTOR_BIO_PARAGRAPHS) {
+        expect(paragraph[lang].length).toBeGreaterThan(0);
+      }
     }
   });
 
@@ -67,6 +76,7 @@ describe('cosmogramData', () => {
       COSMOGRAM_STORIES,
       COSMOGRAM_POSTS,
       COSMOGRAM_UI,
+      DIRECTOR_BIO_PARAGRAPHS,
     });
     expect(serialized).not.toMatch(/traveler/i);
   });

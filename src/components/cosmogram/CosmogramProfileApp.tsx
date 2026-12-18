@@ -6,8 +6,7 @@ import {
   useSyncExternalStore,
   type ReactElement,
 } from 'react';
-import { Clapperboard, ExternalLink, Grid3X3, Radio, X } from 'lucide-react';
-import type { BeaconPin } from '../../data/beaconPins';
+import { Clapperboard, ExternalLink, Grid3X3, User, X } from 'lucide-react';
 import type { CaptionLang } from '../../data/campaignCopy';
 import {
   COSMOGRAM_POSTS,
@@ -23,14 +22,14 @@ import {
 import { parseCampaignUrlParams } from '../../data/urlParams';
 import { CampaignNotesModal } from '../CampaignNotesModal';
 import { CosmogramPostGrid } from './CosmogramPostGrid';
+import { CosmogramDirectorTab } from './CosmogramDirectorTab';
 import { CosmogramPostModal } from './CosmogramPostModal';
 import { CosmogramProfileHeader } from './CosmogramProfileHeader';
 import { CosmogramReelsTab } from './CosmogramReelsTab';
 import { CosmogramStoryModal } from './CosmogramStoryModal';
-import { CosmogramTaggedMapTab } from './CosmogramTaggedMapTab';
 import { CosmogramTopBar } from './CosmogramTopBar';
 
-type ProfileTab = 'posts' | 'reels' | 'tagged';
+type ProfileTab = 'posts' | 'reels' | 'director';
 
 const emptySubscribe = (): (() => void) => () => {};
 
@@ -87,8 +86,6 @@ export function CosmogramProfileApp(): ReactElement {
 
   const [lang, setLang] = useState<CaptionLang>('en');
   const [activeTab, setActiveTab] = useState<ProfileTab>('posts');
-  const [selectedPinId, setSelectedPinId] =
-    useState<BeaconPin['id']>('odori-tv-tower');
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [selectedStoryId, setSelectedStoryId] = useState<string | null>(null);
   const [reviewDismissed, setReviewDismissed] = useState(false);
@@ -153,17 +150,11 @@ export function CosmogramProfileApp(): ReactElement {
     [storageRepo],
   );
 
-  const handleOpenBeaconTab = useCallback(
-    (pinId?: BeaconPin['id']): void => {
-      if (pinId) {
-        setSelectedPinId(pinId);
-      }
-      setSelectedPostId(null);
-      setActiveTab('tagged');
-      tabsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    },
-    [],
-  );
+  const handleOpenDirectorTab = useCallback((): void => {
+    setSelectedPostId(null);
+    setActiveTab('director');
+    tabsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
 
   const selectedPostIndex = selectedPostId
     ? COSMOGRAM_POSTS.findIndex((p) => p.id === selectedPostId)
@@ -183,7 +174,7 @@ export function CosmogramProfileApp(): ReactElement {
           isFollowing={persistedState.isFollowing}
           lang={lang}
           onToggleFollow={handleToggleFollow}
-          onOpenBeaconTab={() => handleOpenBeaconTab()}
+          onOpenDirectorTab={handleOpenDirectorTab}
           onOpenStory={(storyId) => setSelectedStoryId(storyId)}
         />
 
@@ -236,16 +227,16 @@ export function CosmogramProfileApp(): ReactElement {
             <button
               type="button"
               role="tab"
-              aria-selected={activeTab === 'tagged'}
-              onClick={() => setActiveTab('tagged')}
+              aria-selected={activeTab === 'director'}
+              onClick={() => setActiveTab('director')}
               className={`-mt-[1px] inline-flex items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
-                activeTab === 'tagged'
+                activeTab === 'director'
                   ? 'border-white text-white'
                   : 'border-transparent text-[#A8A8A8] hover:text-white'
               }`}
             >
-              <Radio className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>{COSMOGRAM_UI.tabsTagged[lang]}</span>
+              <User className="h-3.5 w-3.5 text-[#38BDF8]" />
+              <span>{COSMOGRAM_UI.tabsDirector[lang]}</span>
             </button>
           </div>
         </div>
@@ -272,21 +263,12 @@ export function CosmogramProfileApp(): ReactElement {
               lang={lang}
               onToggleLike={(postId) => handleToggleLike(postId)}
               onToggleFollow={handleToggleFollow}
-              onSelectPin={(pinId) => handleOpenBeaconTab(pinId)}
               onOpenComments={() => setSelectedPostId(pinnedReelPost.id)}
               onReelFirstPlayFinished={handleReelFirstPlayFinished}
             />
           )}
 
-          {activeTab === 'tagged' && (
-            <CosmogramTaggedMapTab
-              posts={COSMOGRAM_POSTS}
-              selectedPinId={selectedPinId}
-              lang={lang}
-              onSelectPin={(pinId) => setSelectedPinId(pinId)}
-              onOpenPost={(postId) => setSelectedPostId(postId)}
-            />
-          )}
+          {activeTab === 'director' && <CosmogramDirectorTab lang={lang} />}
         </div>
       </main>
 
@@ -316,7 +298,6 @@ export function CosmogramProfileApp(): ReactElement {
           onToggleLike={handleToggleLike}
           onToggleSave={handleToggleSave}
           onToggleFollow={handleToggleFollow}
-          onJumpToBeaconPin={(pinId) => handleOpenBeaconTab(pinId)}
           onSubmitComment={handleSubmitComment}
           onReelFirstPlayFinished={handleReelFirstPlayFinished}
         />

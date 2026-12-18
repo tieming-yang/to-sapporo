@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { Link2, MapPin, Radio, UserCheck, UserPlus } from 'lucide-react';
+import { Link2, MapPin, User, UserCheck, UserPlus } from 'lucide-react';
 import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_STORIES,
@@ -13,7 +13,7 @@ interface CosmogramProfileHeaderProps {
   readonly isFollowing: boolean;
   readonly lang: CaptionLang;
   readonly onToggleFollow: () => void;
-  readonly onOpenBeaconTab: () => void;
+  readonly onOpenDirectorTab: () => void;
   readonly onOpenStory: (storyId: string) => void;
 }
 
@@ -58,7 +58,7 @@ export function CosmogramProfileHeader({
   isFollowing,
   lang,
   onToggleFollow,
-  onOpenBeaconTab,
+  onOpenDirectorTab,
   onOpenStory,
 }: CosmogramProfileHeaderProps): ReactElement {
   const followerDisplay = formatFollowerCount(
@@ -129,11 +129,11 @@ export function CosmogramProfileHeader({
 
               <button
                 type="button"
-                onClick={onOpenBeaconTab}
+                onClick={onOpenDirectorTab}
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#262626] px-3.5 text-xs font-semibold text-[#F5F5F5] transition hover:bg-[#363636]"
               >
-                <Radio className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>{COSMOGRAM_UI.sendBeaconBtn[lang]}</span>
+                <User className="h-3.5 w-3.5 text-[#38BDF8]" />
+                <span>{COSMOGRAM_UI.directorBtn[lang]}</span>
               </button>
             </div>
           </div>
@@ -181,14 +181,10 @@ export function CosmogramProfileHeader({
               ))}
             </div>
             <div className="mt-2 flex flex-col items-start gap-1">
-              <button
-                type="button"
-                onClick={onOpenBeaconTab}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8] hover:underline"
-              >
+              <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8]">
                 <MapPin className="h-3.5 w-3.5" />
                 <span>{COSMOGRAM_PROFILE.coordinatesLabel}</span>
-              </button>
+              </div>
               <a
                 href={CREATOR_PORTFOLIO.url}
                 target="_blank"
@@ -217,14 +213,10 @@ export function CosmogramProfileHeader({
           ))}
         </div>
         <div className="mt-2 flex flex-col items-start gap-1">
-          <button
-            type="button"
-            onClick={onOpenBeaconTab}
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8]"
-          >
+          <div className="inline-flex items-center gap-1 text-xs font-semibold text-[#38BDF8]">
             <MapPin className="h-3 w-3" />
             <span>{COSMOGRAM_PROFILE.coordinatesLabel}</span>
-          </button>
+          </div>
           <a
             href={CREATOR_PORTFOLIO.url}
             target="_blank"
