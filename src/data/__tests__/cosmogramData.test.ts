@@ -51,10 +51,11 @@ describe('cosmogramData', () => {
     }
   });
 
-  it('exposes the @199891y portfolio URL and 4-language creator CTA and director bio strings', () => {
+  it('exposes the @tm_norman_y portfolio URL and 4-language creator CTA and director bio strings', () => {
     expect(CREATOR_PORTFOLIO.name).toBe('TieMing Yang');
-    expect(CREATOR_PORTFOLIO.url).toBe('https://www.instagram.com/199891y/');
-    expect(COSMOGRAM_PROFILE.followingTarget).toBe('@199891y');
+    expect(CREATOR_PORTFOLIO.handle).toBe('tm_norman_y');
+    expect(CREATOR_PORTFOLIO.url).toBe('https://www.instagram.com/tm_norman_y/');
+    expect(COSMOGRAM_PROFILE.followingTarget).toBe('@tm_norman_y');
     expect(DIRECTOR_BIO_PARAGRAPHS).toHaveLength(2);
 
     expect(COSMOGRAM_UI.creatorBtn.en).toBe('Creator');

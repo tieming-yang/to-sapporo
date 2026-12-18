@@ -13,7 +13,7 @@ interface CosmogramDirectorTabProps {
 }
 
 /**
- * "The Creator" tab on Cosmogram introducing TieMing Yang (@199891y),
+ * "The Creator" tab on Cosmogram introducing TieMing Yang (@tm_norman_y),
  * the film premise, and a 2x2 YouTube portfolio grid.
  */
 export function CosmogramDirectorTab({

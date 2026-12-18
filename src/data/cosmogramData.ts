@@ -16,8 +16,8 @@ export type VideoPlaybackState = 'idle' | 'loading' | 'playing' | 'error';
 /** Creator portfolio identity and Instagram link surfaced across Cosmogram. */
 export const CREATOR_PORTFOLIO = {
   name: 'TieMing Yang',
-  handle: '199891y',
-  url: 'https://www.instagram.com/199891y/',
+  handle: 'tm_norman_y',
+  url: 'https://www.instagram.com/tm_norman_y/',
 } as const;
 
 /** UI chrome labels localized in 4 languages (defaulting to English). */
@@ -161,10 +161,10 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     'The Creator',
   ),
   directorInstagramCta: localized(
-    'Follow @199891y on Instagram',
-    'Instagramで @199891y を見る',
-    '在 Instagram 追蹤 @199891y',
-    '在 Instagram 关注 @199891y',
+    'Follow @tm_norman_y on Instagram',
+    'Instagramで @tm_norman_y を見る',
+    '在 Instagram 追蹤 @tm_norman_y',
+    '在 Instagram 关注 @tm_norman_y',
   ),
   creatorWorksHeading: localized(
     'Selected Works',
@@ -185,10 +185,10 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     '视频加载中...',
   ),
   creatorBioCredit: localized(
-    'Directed by @199891y',
-    '監督・制作 @199891y',
-    '導演・製作 @199891y',
-    '导演・制作 @199891y',
+    'Directed by @tm_norman_y',
+    '監督・制作 @tm_norman_y',
+    '導演・製作 @tm_norman_y',
+    '导演・制作 @tm_norman_y',
   ),
   creatorPromptEyebrow: localized(
     'THANKS FOR WATCHING',
@@ -197,16 +197,16 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     '感谢观看',
   ),
   creatorPromptTitle: localized(
-    'Enjoyed the film? Directed by @199891y',
-    '気に入りましたか？制作：@199891y',
-    '喜歡這支短片嗎？由 @199891y 創作',
-    '喜欢这支短片吗？由 @199891y 创作',
+    'Enjoyed the film? Directed by @tm_norman_y',
+    '気に入りましたか？制作：@tm_norman_y',
+    '喜歡這支短片嗎？由 @tm_norman_y 創作',
+    '喜欢这支短片吗？由 @tm_norman_y 创作',
   ),
   creatorPromptCta: localized(
-    'Visit @199891y',
-    '@199891y を見る',
-    '前往 @199891y',
-    '访问 @199891y',
+    'Visit @tm_norman_y',
+    '@tm_norman_y を見る',
+    '前往 @tm_norman_y',
+    '访问 @tm_norman_y',
   ),
 };
 
@@ -232,7 +232,7 @@ export const COSMOGRAM_PROFILE: CosmogramProfile = {
   avatarSrc: '/images/cosmogram/avatar-headshot.jpg',
   baseFollowers: 44200,
   followingCount: 1,
-  followingTarget: '@199891y',
+  followingTarget: '@tm_norman_y',
   coordinatesLabel: '43.0618° N, 141.3545° E · Sapporo, Hokkaido',
   displayName: localized(
     'ORB-442 // Sapporo Winter Log',
