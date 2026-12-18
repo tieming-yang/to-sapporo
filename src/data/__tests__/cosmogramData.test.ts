@@ -55,13 +55,16 @@ describe('cosmogramData', () => {
     expect(COSMOGRAM_PROFILE.followingTarget).toBe('@199891y');
     expect(DIRECTOR_BIO_PARAGRAPHS).toHaveLength(2);
 
+    expect(COSMOGRAM_UI.creatorBtn.en).toBe('Creator');
+    expect(COSMOGRAM_UI.tabsCreator.en).toBe('CREATOR');
+
     for (const lang of REQUIRED_LANGS) {
       expect(COSMOGRAM_UI.creatorBioCredit[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.creatorPromptEyebrow[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.creatorPromptTitle[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.creatorPromptCta[lang].length).toBeGreaterThan(0);
-      expect(COSMOGRAM_UI.directorBtn[lang].length).toBeGreaterThan(0);
-      expect(COSMOGRAM_UI.tabsDirector[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.creatorBtn[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.tabsCreator[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.directorHeaderTitle[lang]).toBe('The Creator');
       expect(COSMOGRAM_UI.directorInstagramCta[lang].length).toBeGreaterThan(0);
       for (const paragraph of DIRECTOR_BIO_PARAGRAPHS) {

@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -29,7 +30,7 @@ import { CosmogramReelsTab } from './CosmogramReelsTab';
 import { CosmogramStoryModal } from './CosmogramStoryModal';
 import { CosmogramTopBar } from './CosmogramTopBar';
 
-type ProfileTab = 'posts' | 'reels' | 'director';
+type ProfileTab = 'posts' | 'reels' | 'creator';
 
 const emptySubscribe = (): (() => void) => () => {};
 
@@ -92,8 +93,27 @@ export function CosmogramProfileApp(): ReactElement {
   const [creatorPromptState, setCreatorPromptState] = useState<
     'pending' | 'visible' | 'dismissed'
   >('pending');
+  const [scrollToTabsNonce, setScrollToTabsNonce] = useState(0);
 
   const tabsAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (scrollToTabsNonce === 0) {
+      return;
+    }
+    const rafId = window.requestAnimationFrame(() => {
+      const anchor = tabsAnchorRef.current;
+      if (!anchor) {
+        return;
+      }
+      const targetTop = Math.max(
+        0,
+        anchor.getBoundingClientRect().top + window.scrollY - 56,
+      );
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [scrollToTabsNonce]);
 
   const handleReelFirstPlayFinished = useCallback((): void => {
     setCreatorPromptState((prev) => (prev === 'pending' ? 'visible' : prev));
@@ -150,10 +170,11 @@ export function CosmogramProfileApp(): ReactElement {
     [storageRepo],
   );
 
-  const handleOpenDirectorTab = useCallback((): void => {
+  const handleOpenCreatorTab = useCallback((): void => {
     setSelectedPostId(null);
-    setActiveTab('director');
-    tabsAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setSelectedStoryId(null);
+    setActiveTab('creator');
+    setScrollToTabsNonce((prev) => prev + 1);
   }, []);
 
   const selectedPostIndex = selectedPostId
@@ -172,9 +193,10 @@ export function CosmogramProfileApp(): ReactElement {
         <CosmogramProfileHeader
           postCount={COSMOGRAM_POSTS.length}
           isFollowing={persistedState.isFollowing}
+          isCreatorTabActive={activeTab === 'creator'}
           lang={lang}
           onToggleFollow={handleToggleFollow}
-          onOpenDirectorTab={handleOpenDirectorTab}
+          onOpenCreatorTab={handleOpenCreatorTab}
           onOpenStory={(storyId) => setSelectedStoryId(storyId)}
         />
 
@@ -191,7 +213,7 @@ export function CosmogramProfileApp(): ReactElement {
               role="tab"
               aria-selected={activeTab === 'posts'}
               onClick={() => setActiveTab('posts')}
-              className={`-mt-[1px] inline-flex items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
+              className={`-mt-[1px] inline-flex cursor-pointer items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
                 activeTab === 'posts'
                   ? 'border-white text-white'
                   : 'border-transparent text-[#A8A8A8] hover:text-white'
@@ -208,13 +230,10 @@ export function CosmogramProfileApp(): ReactElement {
               onClick={() => {
                 setActiveTab('reels');
                 if (window.innerWidth < 768) {
-                  tabsAnchorRef.current?.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start',
-                  });
+                  setScrollToTabsNonce((prev) => prev + 1);
                 }
               }}
-              className={`-mt-[1px] inline-flex items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
+              className={`-mt-[1px] inline-flex cursor-pointer items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
                 activeTab === 'reels'
                   ? 'border-white text-white'
                   : 'border-transparent text-[#A8A8A8] hover:text-white'
@@ -227,16 +246,16 @@ export function CosmogramProfileApp(): ReactElement {
             <button
               type="button"
               role="tab"
-              aria-selected={activeTab === 'director'}
-              onClick={() => setActiveTab('director')}
-              className={`-mt-[1px] inline-flex items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
-                activeTab === 'director'
+              aria-selected={activeTab === 'creator'}
+              onClick={() => setActiveTab('creator')}
+              className={`-mt-[1px] inline-flex cursor-pointer items-center gap-1.5 border-t py-3.5 text-xs font-semibold tracking-wider transition ${
+                activeTab === 'creator'
                   ? 'border-white text-white'
                   : 'border-transparent text-[#A8A8A8] hover:text-white'
               }`}
             >
               <User className="h-3.5 w-3.5 text-[#38BDF8]" />
-              <span>{COSMOGRAM_UI.tabsDirector[lang]}</span>
+              <span>{COSMOGRAM_UI.tabsCreator[lang]}</span>
             </button>
           </div>
         </div>
@@ -268,7 +287,7 @@ export function CosmogramProfileApp(): ReactElement {
             />
           )}
 
-          {activeTab === 'director' && <CosmogramDirectorTab lang={lang} />}
+          {activeTab === 'creator' && <CosmogramDirectorTab lang={lang} />}
         </div>
       </main>
 

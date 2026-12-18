@@ -36,7 +36,7 @@ body {
 
 body.layout-cosmogram {
   min-height: 100dvh;
-  overflow-x: hidden;
+  overflow-x: clip;
   background-color: #000000;
   color: #F5F5F5;
 }

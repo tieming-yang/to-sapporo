@@ -11,9 +11,10 @@ import type { CaptionLang } from '../../data/campaignCopy';
 interface CosmogramProfileHeaderProps {
   readonly postCount: number;
   readonly isFollowing: boolean;
+  readonly isCreatorTabActive: boolean;
   readonly lang: CaptionLang;
   readonly onToggleFollow: () => void;
-  readonly onOpenDirectorTab: () => void;
+  readonly onOpenCreatorTab: () => void;
   readonly onOpenStory: (storyId: string) => void;
 }
 
@@ -50,15 +51,16 @@ export function CosmicVerifiedBadge({ size = 'md' }: { readonly size?: 'sm' | 'm
 
 /**
  * Instagram-faithful dark-mode profile header for @gx089.442b featuring
- * story-ring avatar, Follow/Beacon actions, live follower stats, multilingual bio,
+ * story-ring avatar, Follow/Creator actions, live follower stats, multilingual bio,
  * and 5 circular Story Highlights.
  */
 export function CosmogramProfileHeader({
   postCount,
   isFollowing,
+  isCreatorTabActive,
   lang,
   onToggleFollow,
-  onOpenDirectorTab,
+  onOpenCreatorTab,
   onOpenStory,
 }: CosmogramProfileHeaderProps): ReactElement {
   const followerDisplay = formatFollowerCount(
@@ -77,7 +79,7 @@ export function CosmogramProfileHeader({
             type="button"
             onClick={() => onOpenStory(firstStoryId)}
             aria-label="Open @gx089.442b story highlights"
-            className="group relative block rounded-full p-[3px] cosmogram-story-ring transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            className="group relative block cursor-pointer rounded-full p-[3px] cosmogram-story-ring transition hover:scale-[1.03] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
           >
             <span className="block rounded-full bg-black p-[3px]">
               <img
@@ -108,7 +110,7 @@ export function CosmogramProfileHeader({
                 type="button"
                 onClick={onToggleFollow}
                 aria-pressed={isFollowing}
-                className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition active:scale-[0.98] ${
+                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-4 text-xs font-semibold transition active:scale-[0.98] ${
                   isFollowing
                     ? 'bg-[#262626] text-[#F5F5F5] hover:bg-[#363636]'
                     : 'bg-[#0095F6] text-white hover:bg-[#1877F2]'
@@ -129,11 +131,16 @@ export function CosmogramProfileHeader({
 
               <button
                 type="button"
-                onClick={onOpenDirectorTab}
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#262626] px-3.5 text-xs font-semibold text-[#F5F5F5] transition hover:bg-[#363636]"
+                onClick={onOpenCreatorTab}
+                aria-pressed={isCreatorTabActive}
+                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition ${
+                  isCreatorTabActive
+                    ? 'border border-[#38BDF8]/60 bg-[#38BDF8]/15 text-[#38BDF8]'
+                    : 'bg-[#262626] text-[#F5F5F5] hover:bg-[#363636]'
+                }`}
               >
                 <User className="h-3.5 w-3.5 text-[#38BDF8]" />
-                <span>{COSMOGRAM_UI.directorBtn[lang]}</span>
+                <span>{COSMOGRAM_UI.creatorBtn[lang]}</span>
               </button>
             </div>
           </div>

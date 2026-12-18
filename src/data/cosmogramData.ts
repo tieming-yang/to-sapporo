@@ -27,7 +27,7 @@ export interface CosmogramUiCopy {
   readonly followingStatLabel: LocalizedText;
   readonly followBtn: LocalizedText;
   readonly followingBtn: LocalizedText;
-  readonly directorBtn: LocalizedText;
+  readonly creatorBtn: LocalizedText;
   readonly creatorBioCredit: LocalizedText;
   readonly creatorPromptEyebrow: LocalizedText;
   readonly creatorPromptTitle: LocalizedText;
@@ -38,7 +38,7 @@ export interface CosmogramUiCopy {
   readonly postCommentBtn: LocalizedText;
   readonly tabsPosts: LocalizedText;
   readonly tabsReels: LocalizedText;
-  readonly tabsDirector: LocalizedText;
+  readonly tabsCreator: LocalizedText;
   readonly directorHeaderTitle: LocalizedText;
   readonly directorInstagramCta: LocalizedText;
   readonly watchWithSoundHint: LocalizedText;
@@ -125,7 +125,7 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
   followingStatLabel: localized('following', 'フォロー中', '追蹤中', '关注'),
   followBtn: localized('Follow', 'フォローする', '追蹤', '关注'),
   followingBtn: localized('Following', 'フォロー中', '追蹤中', '已关注'),
-  directorBtn: localized('Director', '監督・制作', '導演介紹', '导演介绍'),
+  creatorBtn: localized('Creator', 'クリエイター', '創作者', '创作者'),
   pinnedBadge: localized('PINNED', '固定済み', '已置頂', '已置顶'),
   likesSuffix: localized('likes', '件の「いいね！」', '個讚', '次赞'),
   commentPlaceholder: localized(
@@ -137,7 +137,7 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
   postCommentBtn: localized('Post', '投稿', '發佈', '发布'),
   tabsPosts: localized('POSTS', '投稿', '貼文', '帖子'),
   tabsReels: localized('REELS', 'リール', '連續短片', '短视频'),
-  tabsDirector: localized('DIRECTOR', '監督', '導演', '导演'),
+  tabsCreator: localized('CREATOR', 'クリエイター', '創作者', '创作者'),
   directorHeaderTitle: localized(
     'The Creator',
     'The Creator',

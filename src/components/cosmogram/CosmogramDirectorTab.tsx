@@ -21,7 +21,7 @@ export function CosmogramDirectorTab({
   return (
     <section
       aria-labelledby="director-tab-heading"
-      className="mx-auto max-w-2xl px-4 py-8 sm:px-6 sm:py-10"
+      className="mx-auto min-h-[calc(100dvh-7rem)] max-w-2xl px-4 py-8 sm:px-6 sm:py-10"
     >
       <div className="rounded-2xl border border-[#262626] bg-[#0A0A0A] p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#262626] pb-5">
