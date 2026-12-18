@@ -6,12 +6,13 @@ import {
   useSyncExternalStore,
   type ReactElement,
 } from 'react';
-import { Clapperboard, Grid3X3, Radio } from 'lucide-react';
+import { Clapperboard, ExternalLink, Grid3X3, Radio, X } from 'lucide-react';
 import type { BeaconPin } from '../../data/beaconPins';
 import type { CaptionLang } from '../../data/campaignCopy';
 import {
   COSMOGRAM_POSTS,
   COSMOGRAM_UI,
+  CREATOR_PORTFOLIO,
 } from '../../data/cosmogramData';
 import {
   DEFAULT_COSMOGRAM_STATE,
@@ -91,8 +92,15 @@ export function CosmogramProfileApp(): ReactElement {
   const [selectedPostId, setSelectedPostId] = useState<string | null>(null);
   const [selectedStoryId, setSelectedStoryId] = useState<string | null>(null);
   const [reviewDismissed, setReviewDismissed] = useState(false);
+  const [creatorPromptState, setCreatorPromptState] = useState<
+    'pending' | 'visible' | 'dismissed'
+  >('pending');
 
   const tabsAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const handleReelFirstPlayFinished = useCallback((): void => {
+    setCreatorPromptState((prev) => (prev === 'pending' ? 'visible' : prev));
+  }, []);
 
   const handleToggleFollow = useCallback((): void => {
     if (!storageRepo) {
@@ -266,6 +274,7 @@ export function CosmogramProfileApp(): ReactElement {
               onToggleFollow={handleToggleFollow}
               onSelectPin={(pinId) => handleOpenBeaconTab(pinId)}
               onOpenComments={() => setSelectedPostId(pinnedReelPost.id)}
+              onReelFirstPlayFinished={handleReelFirstPlayFinished}
             />
           )}
 
@@ -309,6 +318,7 @@ export function CosmogramProfileApp(): ReactElement {
           onToggleFollow={handleToggleFollow}
           onJumpToBeaconPin={(pinId) => handleOpenBeaconTab(pinId)}
           onSubmitComment={handleSubmitComment}
+          onReelFirstPlayFinished={handleReelFirstPlayFinished}
         />
       )}
 
@@ -319,6 +329,45 @@ export function CosmogramProfileApp(): ReactElement {
           onSelectStory={(storyId) => setSelectedStoryId(storyId)}
           onClose={() => setSelectedStoryId(null)}
         />
+      )}
+
+      {creatorPromptState === 'visible' && (
+        <aside
+          role="status"
+          aria-live="polite"
+          aria-label="Creator portfolio link"
+          className="fixed left-1/2 top-[max(4rem,calc(env(safe-area-inset-top)+3.25rem))] z-[60] w-[calc(100vw-1.5rem)] max-w-sm -translate-x-1/2 rounded-xl border border-[#38BDF8]/50 bg-[#0D1322]/95 p-3.5 text-[#F5F5F5] shadow-[0_12px_36px_rgba(0,0,0,0.85)] backdrop-blur-md sm:bottom-5 sm:left-auto sm:right-5 sm:top-auto sm:translate-x-0"
+        >
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="font-mono-beacon text-[10px] font-bold uppercase tracking-wider text-[#38BDF8]">
+                {COSMOGRAM_UI.creatorPromptEyebrow[lang]}
+              </p>
+              <p className="mt-0.5 text-sm font-semibold text-white">
+                {COSMOGRAM_UI.creatorPromptTitle[lang]}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setCreatorPromptState('dismissed')}
+              aria-label="Dismiss creator reminder"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-[#A8A8A8] transition hover:bg-white/20 hover:text-white"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <div className="mt-3 flex items-center justify-end">
+            <a
+              href={CREATOR_PORTFOLIO.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0095F6] px-3.5 py-2 text-xs font-bold text-white transition hover:bg-[#1877F2]"
+            >
+              <span>{COSMOGRAM_UI.creatorPromptCta[lang]}</span>
+              <ExternalLink className="h-3.5 w-3.5" />
+            </a>
+          </div>
+        </aside>
       )}
 
       {showReviewModal && (

@@ -13,6 +13,12 @@ export interface CosmogramLangOption {
 /** Video playback state driving the Reel Play/Loading/Error overlays. */
 export type VideoPlaybackState = 'idle' | 'loading' | 'playing' | 'error';
 
+/** Creator Instagram portfolio link surfaced in bio credit, 1 following, and end toast. */
+export const CREATOR_PORTFOLIO = {
+  handle: '199891y',
+  url: 'https://www.instagram.com/199891y/',
+} as const;
+
 /** UI chrome labels localized in 4 languages (defaulting to English). */
 export interface CosmogramUiCopy {
   readonly subtitleBrand: string;
@@ -22,6 +28,10 @@ export interface CosmogramUiCopy {
   readonly followBtn: LocalizedText;
   readonly followingBtn: LocalizedText;
   readonly sendBeaconBtn: LocalizedText;
+  readonly creatorBioCredit: LocalizedText;
+  readonly creatorPromptEyebrow: LocalizedText;
+  readonly creatorPromptTitle: LocalizedText;
+  readonly creatorPromptCta: LocalizedText;
   readonly pinnedBadge: LocalizedText;
   readonly likesSuffix: LocalizedText;
   readonly commentPlaceholder: LocalizedText;
@@ -159,6 +169,30 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     '影片載入中...',
     '视频加载中...',
   ),
+  creatorBioCredit: localized(
+    'Directed by @199891y',
+    '監督・制作 @199891y',
+    '導演・製作 @199891y',
+    '导演・制作 @199891y',
+  ),
+  creatorPromptEyebrow: localized(
+    'THANKS FOR WATCHING',
+    'ご視聴ありがとうございます',
+    '感謝收看',
+    '感谢观看',
+  ),
+  creatorPromptTitle: localized(
+    'Enjoyed the film? Directed by @199891y',
+    '気に入りましたか？制作：@199891y',
+    '喜歡這支短片嗎？由 @199891y 創作',
+    '喜欢这支短片吗？由 @199891y 创作',
+  ),
+  creatorPromptCta: localized(
+    'Visit @199891y',
+    '@199891y を見る',
+    '前往 @199891y',
+    '访问 @199891y',
+  ),
 };
 
 /** Visiting alien's Cosmogram personal profile metadata. */
@@ -167,7 +201,7 @@ export const COSMOGRAM_PROFILE: CosmogramProfile = {
   avatarSrc: '/images/cosmogram/avatar-headshot.jpg',
   baseFollowers: 44200,
   followingCount: 1,
-  followingTarget: '@sapporo.hokkaido.earth',
+  followingTarget: '@199891y',
   coordinatesLabel: '43.0618° N, 141.3545° E · Sapporo, Hokkaido',
   displayName: localized(
     'ORB-442 // Sapporo Winter Log',

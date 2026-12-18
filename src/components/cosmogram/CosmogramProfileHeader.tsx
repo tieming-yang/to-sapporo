@@ -1,9 +1,10 @@
 import type { ReactElement } from 'react';
-import { MapPin, Radio, UserCheck, UserPlus } from 'lucide-react';
+import { Link2, MapPin, Radio, UserCheck, UserPlus } from 'lucide-react';
 import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_STORIES,
   COSMOGRAM_UI,
+  CREATOR_PORTFOLIO,
 } from '../../data/cosmogramData';
 import type { CaptionLang } from '../../data/campaignCopy';
 
@@ -148,10 +149,19 @@ export function CosmogramProfileHeader({
               <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followersStatLabel[lang]}</span>
             </li>
             <li title={COSMOGRAM_PROFILE.followingTarget}>
-              <span className="font-semibold text-white">
-                {COSMOGRAM_PROFILE.followingCount}
-              </span>{' '}
-              <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followingStatLabel[lang]}</span>
+              <a
+                href={CREATOR_PORTFOLIO.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex items-baseline gap-1 transition hover:text-[#38BDF8]"
+              >
+                <span className="font-semibold text-white group-hover:text-[#38BDF8]">
+                  {COSMOGRAM_PROFILE.followingCount}
+                </span>
+                <span className="text-[#A8A8A8] group-hover:text-[#38BDF8]">
+                  {COSMOGRAM_UI.followingStatLabel[lang]}
+                </span>
+              </a>
             </li>
           </ul>
 
@@ -170,7 +180,7 @@ export function CosmogramProfileHeader({
                 </p>
               ))}
             </div>
-            <div className="mt-2">
+            <div className="mt-2 flex flex-col items-start gap-1">
               <button
                 type="button"
                 onClick={onOpenBeaconTab}
@@ -179,6 +189,15 @@ export function CosmogramProfileHeader({
                 <MapPin className="h-3.5 w-3.5" />
                 <span>{COSMOGRAM_PROFILE.coordinatesLabel}</span>
               </button>
+              <a
+                href={CREATOR_PORTFOLIO.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#E0F2FE] transition hover:text-[#38BDF8] hover:underline"
+              >
+                <Link2 className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+                <span>{COSMOGRAM_UI.creatorBioCredit[lang]}</span>
+              </a>
             </div>
           </div>
         </div>
@@ -197,7 +216,7 @@ export function CosmogramProfileHeader({
             </p>
           ))}
         </div>
-        <div className="mt-2">
+        <div className="mt-2 flex flex-col items-start gap-1">
           <button
             type="button"
             onClick={onOpenBeaconTab}
@@ -206,6 +225,15 @@ export function CosmogramProfileHeader({
             <MapPin className="h-3 w-3" />
             <span>{COSMOGRAM_PROFILE.coordinatesLabel}</span>
           </button>
+          <a
+            href={CREATOR_PORTFOLIO.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[#E0F2FE] transition hover:text-[#38BDF8] hover:underline"
+          >
+            <Link2 className="h-3.5 w-3.5 shrink-0 text-[#38BDF8]" />
+            <span>{COSMOGRAM_UI.creatorBioCredit[lang]}</span>
+          </a>
         </div>
       </div>
 
@@ -242,12 +270,18 @@ export function CosmogramProfileHeader({
           <span className="block font-semibold text-white">{followerDisplay}</span>
           <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followersStatLabel[lang]}</span>
         </div>
-        <div>
+        <a
+          href={CREATOR_PORTFOLIO.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={COSMOGRAM_PROFILE.followingTarget}
+          className="block transition hover:text-[#38BDF8]"
+        >
           <span className="block font-semibold text-white">
             {COSMOGRAM_PROFILE.followingCount}
           </span>
           <span className="text-[#A8A8A8]">{COSMOGRAM_UI.followingStatLabel[lang]}</span>
-        </div>
+        </a>
       </div>
     </section>
   );

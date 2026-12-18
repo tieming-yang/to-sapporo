@@ -60,6 +60,7 @@ interface CosmogramPostModalProps {
   readonly onToggleFollow: () => void;
   readonly onJumpToBeaconPin: (pinId: BeaconPin['id']) => void;
   readonly onSubmitComment: (postId: string, input: CommentInput) => string | null;
+  readonly onReelFirstPlayFinished?: () => void;
 }
 
 interface PostModalBodyProps {
@@ -80,6 +81,7 @@ interface PostModalBodyProps {
   readonly onToggleFollow: () => void;
   readonly onJumpToBeaconPin: (pinId: BeaconPin['id']) => void;
   readonly onSubmitComment: (postId: string, input: CommentInput) => string | null;
+  readonly onReelFirstPlayFinished?: () => void;
   readonly onClose: () => void;
 }
 
@@ -108,6 +110,7 @@ function PostModalBody({
   onToggleFollow,
   onJumpToBeaconPin,
   onSubmitComment,
+  onReelFirstPlayFinished,
   onClose,
 }: PostModalBodyProps): ReactElement {
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -272,7 +275,6 @@ function PostModalBody({
               ref={videoRef}
               src={post.mediaSrc}
               poster={post.posterSrc}
-              loop
               playsInline
               preload="metadata"
               muted={isMuted}
@@ -287,6 +289,17 @@ function PostModalBody({
                     : s,
                 )
               }
+              onEnded={() => {
+                onReelFirstPlayFinished?.();
+                const video = videoRef.current;
+                if (!video) {
+                  return;
+                }
+                video.currentTime = 0;
+                void video.play().catch(() => {
+                  setPlaybackState('idle');
+                });
+              }}
               onPause={() =>
                 setPlaybackState((s) => (s === 'error' ? 'error' : 'idle'))
               }
@@ -932,6 +945,7 @@ export function CosmogramPostModal({
   onToggleFollow,
   onJumpToBeaconPin,
   onSubmitComment,
+  onReelFirstPlayFinished,
 }: CosmogramPostModalProps): ReactElement {
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -1001,6 +1015,7 @@ export function CosmogramPostModal({
         onToggleFollow={onToggleFollow}
         onJumpToBeaconPin={onJumpToBeaconPin}
         onSubmitComment={onSubmitComment}
+        onReelFirstPlayFinished={onReelFirstPlayFinished}
         onClose={onClose}
       />
 

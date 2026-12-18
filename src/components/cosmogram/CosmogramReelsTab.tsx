@@ -37,6 +37,7 @@ interface CosmogramReelsTabProps {
   readonly onToggleFollow: () => void;
   readonly onSelectPin: (pinId: BeaconPin['id']) => void;
   readonly onOpenComments: () => void;
+  readonly onReelFirstPlayFinished?: () => void;
 }
 
 function formatCompactCount(count: number): string {
@@ -60,6 +61,7 @@ export function CosmogramReelsTab({
   onToggleFollow,
   onSelectPin,
   onOpenComments,
+  onReelFirstPlayFinished,
 }: CosmogramReelsTabProps): ReactElement {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const copyTimerRef = useRef<number | null>(null);
@@ -148,7 +150,6 @@ export function CosmogramReelsTab({
           ref={videoRef}
           src={reelPost.mediaSrc}
           poster={reelPost.posterSrc}
-          loop
           playsInline
           preload="metadata"
           muted={isMuted}
@@ -163,6 +164,17 @@ export function CosmogramReelsTab({
                 : s,
             )
           }
+          onEnded={() => {
+            onReelFirstPlayFinished?.();
+            const video = videoRef.current;
+            if (!video) {
+              return;
+            }
+            video.currentTime = 0;
+            void video.play().catch(() => {
+              setPlaybackState('idle');
+            });
+          }}
           onPause={() =>
             setPlaybackState((s) => (s === 'error' ? 'error' : 'idle'))
           }

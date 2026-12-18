@@ -5,6 +5,7 @@ import {
   COSMOGRAM_PROFILE,
   COSMOGRAM_STORIES,
   COSMOGRAM_UI,
+  CREATOR_PORTFOLIO,
 } from '../cosmogramData';
 import type { CaptionLang } from '../campaignCopy';
 
@@ -45,6 +46,18 @@ describe('cosmogramData', () => {
           expect(comment.text[lang].length).toBeGreaterThan(0);
         }
       }
+    }
+  });
+
+  it('exposes the @199891y portfolio URL and 4-language creator CTA strings', () => {
+    expect(CREATOR_PORTFOLIO.url).toBe('https://www.instagram.com/199891y/');
+    expect(COSMOGRAM_PROFILE.followingTarget).toBe('@199891y');
+
+    for (const lang of REQUIRED_LANGS) {
+      expect(COSMOGRAM_UI.creatorBioCredit[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.creatorPromptEyebrow[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.creatorPromptTitle[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.creatorPromptCta[lang].length).toBeGreaterThan(0);
     }
   });
 
