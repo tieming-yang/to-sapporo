@@ -6,6 +6,7 @@ import {
   COSMOGRAM_STORIES,
   COSMOGRAM_UI,
   CREATOR_PORTFOLIO,
+  CREATOR_WORKS,
   DIRECTOR_BIO_PARAGRAPHS,
 } from '../cosmogramData';
 import type { CaptionLang } from '../campaignCopy';
@@ -51,6 +52,7 @@ describe('cosmogramData', () => {
   });
 
   it('exposes the @199891y portfolio URL and 4-language creator CTA and director bio strings', () => {
+    expect(CREATOR_PORTFOLIO.name).toBe('TieMing Yang');
     expect(CREATOR_PORTFOLIO.url).toBe('https://www.instagram.com/199891y/');
     expect(COSMOGRAM_PROFILE.followingTarget).toBe('@199891y');
     expect(DIRECTOR_BIO_PARAGRAPHS).toHaveLength(2);
@@ -67,8 +69,36 @@ describe('cosmogramData', () => {
       expect(COSMOGRAM_UI.tabsCreator[lang].length).toBeGreaterThan(0);
       expect(COSMOGRAM_UI.directorHeaderTitle[lang]).toBe('The Creator');
       expect(COSMOGRAM_UI.directorInstagramCta[lang].length).toBeGreaterThan(0);
+      expect(COSMOGRAM_UI.creatorWorksHeading[lang].length).toBeGreaterThan(0);
       for (const paragraph of DIRECTOR_BIO_PARAGRAPHS) {
         expect(paragraph[lang].length).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('lists all 4 YouTube works in exact order with clean URLs and 4-language copy', () => {
+    expect(CREATOR_WORKS).toHaveLength(4);
+    expect(CREATOR_WORKS.map((work) => work.youtubeId)).toEqual([
+      'mDLiFYdaF5g',
+      'b0YdRmWP5KA',
+      '5MgUNRLT9nQ',
+      '2fqD0-lkF9s',
+    ]);
+
+    for (const work of CREATOR_WORKS) {
+      expect(work.youtubeUrl).toBe(`https://www.youtube.com/watch?v=${work.youtubeId}`);
+      expect(work.youtubeUrl).not.toContain('&t=');
+      expect(work.thumbnailSrc).toBe(
+        `https://i.ytimg.com/vi/${work.youtubeId}/hqdefault.jpg`,
+      );
+      expect(work.year.length).toBe(4);
+      expect(work.duration.length).toBeGreaterThan(0);
+      for (const lang of REQUIRED_LANGS) {
+        expect(work.title[lang].length).toBeGreaterThan(0);
+        expect(work.summary[lang].length).toBeGreaterThan(0);
+        if (work.award) {
+          expect(work.award[lang].length).toBeGreaterThan(0);
+        }
       }
     }
   });
@@ -80,6 +110,7 @@ describe('cosmogramData', () => {
       COSMOGRAM_POSTS,
       COSMOGRAM_UI,
       DIRECTOR_BIO_PARAGRAPHS,
+      CREATOR_WORKS,
     });
     expect(serialized).not.toMatch(/traveler/i);
   });

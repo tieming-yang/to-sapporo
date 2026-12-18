@@ -13,8 +13,9 @@ export interface CosmogramLangOption {
 /** Video playback state driving the Reel Play/Loading/Error overlays. */
 export type VideoPlaybackState = 'idle' | 'loading' | 'playing' | 'error';
 
-/** Creator Instagram portfolio link surfaced in bio credit, 1 following, and end toast. */
+/** Creator portfolio identity and Instagram link surfaced across Cosmogram. */
 export const CREATOR_PORTFOLIO = {
+  name: 'TieMing Yang',
   handle: '199891y',
   url: 'https://www.instagram.com/199891y/',
 } as const;
@@ -41,6 +42,7 @@ export interface CosmogramUiCopy {
   readonly tabsCreator: LocalizedText;
   readonly directorHeaderTitle: LocalizedText;
   readonly directorInstagramCta: LocalizedText;
+  readonly creatorWorksHeading: LocalizedText;
   readonly watchWithSoundHint: LocalizedText;
   readonly loadingVideoHint: LocalizedText;
 }
@@ -93,6 +95,20 @@ export interface CosmogramProfile {
   readonly displayName: LocalizedText;
   readonly category: LocalizedText;
   readonly bioLines: readonly LocalizedText[];
+}
+
+/** Selected short film work showcased inside the Cosmogram Creator tab. */
+export interface CreatorWork {
+  readonly id: string;
+  readonly youtubeId: string;
+  readonly youtubeUrl: string;
+  readonly thumbnailSrc: string;
+  readonly year: string;
+  readonly duration: string;
+  readonly title: LocalizedText;
+  readonly secondaryTitle: string;
+  readonly summary: LocalizedText;
+  readonly award?: LocalizedText;
 }
 
 /** Language options shown in the top bar (English active by default). */
@@ -149,6 +165,12 @@ export const COSMOGRAM_UI: CosmogramUiCopy = {
     'Instagramで @199891y を見る',
     '在 Instagram 追蹤 @199891y',
     '在 Instagram 关注 @199891y',
+  ),
+  creatorWorksHeading: localized(
+    'Selected Works',
+    '過去の映像作品',
+    '精選作品',
+    '精选作品',
   ),
   watchWithSoundHint: localized(
     'Tap to play with audio',
@@ -714,5 +736,99 @@ export const COSMOGRAM_POSTS: readonly CosmogramPost[] = [
         ),
       },
     ],
+  },
+];
+
+/** Ordered YouTube portfolio works displayed in the Cosmogram Creator tab. */
+export const CREATOR_WORKS: readonly CreatorWork[] = [
+  {
+    id: 'drunken-ping-pong',
+    youtubeId: 'mDLiFYdaF5g',
+    youtubeUrl: 'https://www.youtube.com/watch?v=mDLiFYdaF5g',
+    thumbnailSrc: 'https://i.ytimg.com/vi/mDLiFYdaF5g/hqdefault.jpg',
+    year: '2018',
+    duration: '2:45',
+    title: localized(
+      'Drunken Ping-Pong',
+      '醉乒乓 (Drunken Ping-Pong) 4K',
+      '《醉乒乓》4K',
+      '《醉乒乓》4K',
+    ),
+    secondaryTitle: '《醉乒乓》 4K',
+    summary: localized(
+      'Dialogue-free 4K comedic action short built around visual rhythm, sound effects, and kinetic editing.',
+      'セリフなしで、映像のリズムと効果音、キレのある編集だけで魅せる4Kコメディ・アクション短編。',
+      '無對白 4K 動作喜劇短片，以畫面節奏、音效與俐落剪接推疊出喜劇張力。',
+      '无对白 4K 动作喜剧短片，凭借画面节奏、音效与利落剪辑推叠出喜剧张力。',
+    ),
+  },
+  {
+    id: 'resurrection-of-supreme-four',
+    youtubeId: 'b0YdRmWP5KA',
+    youtubeUrl: 'https://www.youtube.com/watch?v=b0YdRmWP5KA',
+    thumbnailSrc: 'https://i.ytimg.com/vi/b0YdRmWP5KA/hqdefault.jpg',
+    year: '2020',
+    duration: '18:51',
+    title: localized(
+      'Resurrection of Supreme Four',
+      '一個四字頭的誕生 (Resurrection of Supreme Four)',
+      '《一個四字頭的誕生》',
+      '《一个四字头的诞生》',
+    ),
+    secondaryTitle: '《一個四字頭的誕生》',
+    award: localized(
+      '2020 Runner-Up · 黃標Youtuber大賞',
+      '2020年 準優勝 · 黃標Youtuber大賞',
+      '2020 公民參戰 黃標Youtuber大賞 次獎',
+      '2020 公民参战 黄标Youtuber大赏 次奖',
+    ),
+    summary: localized(
+      'Campus mockumentary and found-footage thriller turning weight-loss anxiety into a secret "40-something kg" cult.',
+      '体重への焦りを謎のカルト教団「四字頭真理教」へと転化した、英語字幕付きのキャンパス・モキュメンタリー。',
+      '將減重焦慮轉化為神秘「四字頭真理教」的校園偽紀錄驚悚片（附英文字幕）。',
+      '将减重焦虑转化为神秘「四字头真理教」的校园伪纪录惊悚片（附英文字幕）。',
+    ),
+  },
+  {
+    id: 'afterward',
+    youtubeId: '5MgUNRLT9nQ',
+    youtubeUrl: 'https://www.youtube.com/watch?v=5MgUNRLT9nQ',
+    thumbnailSrc: 'https://i.ytimg.com/vi/5MgUNRLT9nQ/hqdefault.jpg',
+    year: '2019',
+    duration: '4:52',
+    title: localized(
+      'Afterward',
+      '事後 (Afterward)',
+      '《事後》',
+      '《事后》',
+    ),
+    secondaryTitle: '《事後》',
+    summary: localized(
+      'Amélie-inspired campus romantic comedy featuring deadpan voiceover narration and a fourth-wall-breaking rewind twist ending.',
+      '『アメリ』に着想を得た、淡々としたナレーションと第四の壁を越える巻き戻しのオチが光るキャンパス恋愛コメディ。',
+      '向《艾蜜莉的異想世界》致敬的校園愛情喜劇，結合冷調旁白與打破第四面牆的倒轉結局。',
+      '致敬《天使爱美丽》的校园爱情喜剧，结合冷静旁白与打破第四面墙的倒带结局。',
+    ),
+  },
+  {
+    id: 'everything-about-cocaine',
+    youtubeId: '2fqD0-lkF9s',
+    youtubeUrl: 'https://www.youtube.com/watch?v=2fqD0-lkF9s',
+    thumbnailSrc: 'https://i.ytimg.com/vi/2fqD0-lkF9s/hqdefault.jpg',
+    year: '2019',
+    duration: '5:21',
+    title: localized(
+      'Everything You Need To Know About Cocaine',
+      '河粉 (Everything You Need To Know About Cocaine)',
+      '《河粉》',
+      '《河粉》',
+    ),
+    secondaryTitle: '《河粉》',
+    summary: localized(
+      'Stylized crime-comedy short spinning a classroom misunderstanding between Vietnamese rice noodles and illicit powder into a farce.',
+      '教室での何気ない会話から、ベトナムのフォー（河粉）と違法粉末を取り違えて転がり落ちるスタイリッシュな犯罪コメディ短編。',
+      '從課堂對話出發的風格化犯罪喜劇，將越式「河粉」與違禁粉末的誤會一路荒謬升級。',
+      '从课堂对话出发的风格化犯罪喜剧，将越式「河粉」与违禁粉末的误会一路荒诞升级。',
+    ),
   },
 ];
